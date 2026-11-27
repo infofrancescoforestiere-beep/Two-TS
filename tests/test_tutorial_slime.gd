@@ -1,0 +1,67 @@
+extends SceneTree
+
+const SlimeScene = preload("res://scenes/tutorial_slime.tscn")
+
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var world := Node2D.new()
+	root.add_child(world)
+
+	var slime: TutorialSlime = SlimeScene.instantiate()
+	slime.detection_radius = 100.0
+	slime.movement_speed = 240.0
+	slime.contact_radius = 18.0
+	slime.engulf_duration = 0.12
+	world.add_child(slime)
+
+	var player := CharacterBody2D.new()
+	player.add_to_group(&"playable_character")
+	player.position = Vector2(180.0, 0.0)
+	world.add_child(player)
+
+	var game_over_count := [0]
+	var progress_values: Array[float] = []
+	slime.tutorial_game_over.connect(func() -> void: game_over_count[0] += 1)
+	slime.engulf_progress_changed.connect(func(value: float) -> void: progress_values.append(value))
+
+	for _frame in range(3):
+		await physics_frame
+	_expect(slime.state == TutorialSlime.State.DORMANT, "Slime must remain dormant while the player is outside detection range.")
+
+	player.position = Vector2(80.0, 0.0)
+	await physics_frame
+	_expect(slime.state == TutorialSlime.State.CHASING, "Slime must detect the player and enter chase state.")
+
+	for _frame in range(120):
+		await physics_frame
+		if slime.state == TutorialSlime.State.ENGULFING:
+			break
+	_expect(slime.state == TutorialSlime.State.ENGULFING, "Slime must start engulfing on contact.")
+	_expect(game_over_count[0] == 0, "Game Over must not happen at the start of engulfing.")
+
+	for _frame in range(30):
+		await physics_frame
+		if slime.state == TutorialSlime.State.DEFEATED:
+			break
+	_expect(slime.state == TutorialSlime.State.DEFEATED, "Slime must finish engulfing and defeat the tutorial player.")
+	_expect(game_over_count[0] == 1, "Tutorial Game Over signal must be emitted exactly once.")
+	_expect(not progress_values.is_empty() and progress_values.back() >= 1.0, "Engulf progress must reach 100 percent.")
+	_expect(player.scale.x < 0.2 and player.scale.y < 0.2, "Player must visibly shrink during engulfing.")
+
+	world.free()
+	if failures.is_empty():
+		print("TWO-TS TESTS: PASS")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		print("TWO-TS TESTS: FAIL (%d)" % failures.size())
+		quit(1)
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)

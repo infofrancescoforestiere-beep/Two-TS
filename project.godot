@@ -1,0 +1,8 @@
+config_version=5
+
+[application]
+config/name="TWO-TS"
+run/main_scene="res://scenes/tutorial_slime.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
