@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SlimeScene = preload("res://scenes/tutorial_slime.tscn")
+const SlimeScript = preload("res://scripts/tutorial_slime.gd")
 
 var failures: Array[String] = []
 
@@ -11,7 +12,7 @@ func _run() -> void:
 	var world := Node2D.new()
 	root.add_child(world)
 
-	var slime: TutorialSlime = SlimeScene.instantiate()
+	var slime = SlimeScene.instantiate()
 	slime.detection_radius = 100.0
 	slime.movement_speed = 240.0
 	slime.contact_radius = 18.0
@@ -30,7 +31,7 @@ func _run() -> void:
 
 	for _frame in range(3):
 		await physics_frame
-	_expect(slime.state == TutorialSlime.State.DORMANT, "Slime must remain dormant while the player is outside detection range.")
+	_expect(slime.state == SlimeScript.State.DORMANT, "Slime must remain dormant while the player is outside detection range.")
 
 	player.position = Vector2(80.0, 0.0)
 	await physics_frame
