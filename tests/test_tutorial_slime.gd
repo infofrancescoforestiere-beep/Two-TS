@@ -35,20 +35,20 @@ func _run() -> void:
 
 	player.position = Vector2(80.0, 0.0)
 	await physics_frame
-	_expect(slime.state == TutorialSlime.State.CHASING, "Slime must detect the player and enter chase state.")
+	_expect(slime.state == SlimeScript.State.CHASING, "Slime must detect the player and enter chase state.")
 
 	for _frame in range(120):
 		await physics_frame
-		if slime.state == TutorialSlime.State.ENGULFING:
+		if slime.state == SlimeScript.State.ENGULFING:
 			break
-	_expect(slime.state == TutorialSlime.State.ENGULFING, "Slime must start engulfing on contact.")
+	_expect(slime.state == SlimeScript.State.ENGULFING, "Slime must start engulfing on contact.")
 	_expect(game_over_count[0] == 0, "Game Over must not happen at the start of engulfing.")
 
 	for _frame in range(30):
 		await physics_frame
-		if slime.state == TutorialSlime.State.DEFEATED:
+		if slime.state == SlimeScript.State.DEFEATED:
 			break
-	_expect(slime.state == TutorialSlime.State.DEFEATED, "Slime must finish engulfing and defeat the tutorial player.")
+	_expect(slime.state == SlimeScript.State.DEFEATED, "Slime must finish engulfing and defeat the tutorial player.")
 	_expect(game_over_count[0] == 1, "Tutorial Game Over signal must be emitted exactly once.")
 	_expect(not progress_values.is_empty() and progress_values.back() >= 1.0, "Engulf progress must reach 100 percent.")
 	_expect(player.scale.x < 0.2 and player.scale.y < 0.2, "Player must visibly shrink during engulfing.")
