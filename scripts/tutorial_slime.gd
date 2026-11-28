@@ -17,6 +17,8 @@ enum State {
 @export_range(1.0, 500.0, 1.0) var movement_speed: float = 90.0
 @export_range(1.0, 200.0, 1.0) var contact_radius: float = 40.0
 @export_range(0.1, 30.0, 0.1) var engulf_duration: float = 3.0
+@export_range(1.0, 300.0, 1.0) var escape_distance: float = 64.0
+@export_range(1.0, 500.0, 1.0) var escape_speed_threshold: float = 80.0
 @export_range(0.0, 1.0, 0.01) var final_player_scale: float = 0.08
 @export_range(16.0, 80.0, 1.0) var engulf_visual_radius: float = 38.0
 
@@ -78,6 +80,22 @@ func _begin_engulfing() -> void:
 	engulf_progress_changed.emit(0.0)
 
 func _update_engulfing(delta: float) -> void:
+	if not is_instance_valid(target):
+		return
+
+	var target_offset := target.global_position - global_position
+	var outward_direction := target_offset.normalized()
+	var target_body := target as CharacterBody2D
+	if target_body != null and outward_direction.length_squared() > 0.001:
+		var escape_velocity := target_body.velocity.dot(outward_direction)
+		if escape_velocity >= escape_speed_threshold:
+			# Let deliberate outward movement work against the engulfing pull.
+			if target_offset.length() >= escape_distance:
+				_cancel_engulfing()
+				return
+			engulf_progress_changed.emit(clampf(engulf_elapsed / engulf_duration, 0.0, 1.0))
+			return
+
 	engulf_elapsed = minf(engulf_elapsed + delta, engulf_duration)
 	var progress := clampf(engulf_elapsed / engulf_duration, 0.0, 1.0)
 	var pull_progress := 1.0 - pow(1.0 - progress, 2.0)
@@ -92,6 +110,14 @@ func _update_engulfing(delta: float) -> void:
 		if not _game_over_emitted:
 			_game_over_emitted = true
 			tutorial_game_over.emit()
+
+func _cancel_engulfing() -> void:
+	if is_instance_valid(target):
+		target.scale = _initial_target_scale
+	engulf_elapsed = 0.0
+	_engulf_start_offset = Vector2.ZERO
+	engulf_progress_changed.emit(0.0)
+	_change_state(State.CHASING)
 
 func _draw() -> void:
 	var progress := 0.0
