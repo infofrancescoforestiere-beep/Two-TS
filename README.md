@@ -24,6 +24,12 @@ La minaccia deve comunicare urgenza: il giocatore deve capire che deve fuggire. 
 - Mantenere il codice modulare e documentare le interfacce necessarie per la futura integrazione.
 - Importare in TWO soltanto una versione verificata e adattata alla sua architettura.
 
+## Distinzione dal miniboss Slime del secondo piano
+
+Questo componente **non è** il miniboss della stanza `floor_2_slime` di TWO. Il miniboss è un incontro distinto: precipita al centro dell'arena, lascia pozze che rallentano e generano altri Slime, può essere danneggiato con la spada o con pietre affilate e ha una propria sequenza di morte. Non importare TS nell'arena del miniboss e non trasferire a TS le sue meccaniche di proliferazione, pozze o vulnerabilità.
+
+TS resta il predatore didattico da inseguimento e inglobamento: il suo esito è il Game Over del tutorial, senza passare dal sistema standard dei cuori.
+
 ## Fuori ambito
 
 Gli Slime delle normali partite — compresi sputo, mira predittiva, varianti turbo, schizzanti ed elementali, e le relative pozze — non fanno parte di questo laboratorio.
