@@ -63,7 +63,7 @@ func _run() -> void:
 	wall.position = Vector2(40.0, 0.0)
 	var wall_collision := CollisionShape2D.new()
 	var wall_shape := RectangleShape2D.new()
-	wall_shape.size = Vector2(10.0, 100.0)
+	wall_shape.size = Vector2(10.0, 1000.0)
 	wall_collision.shape = wall_shape
 	wall.add_child(wall_collision)
 	world.add_child(wall)
@@ -72,6 +72,24 @@ func _run() -> void:
 	_expect(slime.state == SlimeScript.State.CHASING, "A solid wall must prevent the Slime from starting engulfing through it.")
 	_expect(slime.global_position.distance_to(player.global_position) > slime.contact_radius, "The Slime must remain separated from the player by the wall.")
 	wall.queue_free()
+	await physics_frame
+
+	# A finite obstacle must be navigable: the Slime should go around it instead of remaining stuck.
+	var path_wall := StaticBody2D.new()
+	path_wall.collision_layer = 1
+	path_wall.position = Vector2(40.0, 0.0)
+	var path_wall_collision := CollisionShape2D.new()
+	var path_wall_shape := RectangleShape2D.new()
+	path_wall_shape.size = Vector2(10.0, 100.0)
+	path_wall_collision.shape = path_wall_shape
+	path_wall.add_child(path_wall_collision)
+	world.add_child(path_wall)
+	for _frame in range(180):
+		await physics_frame
+		if slime.state == SlimeScript.State.ENGULFING:
+			break
+	_expect(slime.state == SlimeScript.State.ENGULFING, "The Slime must navigate around a finite wall and reach the player.")
+	path_wall.queue_free()
 	await physics_frame
 
 	for _frame in range(120):
