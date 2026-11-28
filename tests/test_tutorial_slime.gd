@@ -15,7 +15,6 @@ func _run() -> void:
 	var slime = SlimeScene.instantiate()
 	slime.detection_radius = 100.0
 	slime.movement_speed = 240.0
-	slime.contact_radius = 40.0
 	slime.engulf_duration = 0.12
 	world.add_child(slime)
 
