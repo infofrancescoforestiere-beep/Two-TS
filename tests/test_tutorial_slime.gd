@@ -15,13 +15,20 @@ func _run() -> void:
 	var slime = SlimeScene.instantiate()
 	slime.detection_radius = 100.0
 	slime.movement_speed = 240.0
-	slime.contact_radius = 18.0
+	slime.contact_radius = 40.0
 	slime.engulf_duration = 0.12
 	world.add_child(slime)
 
 	var player := CharacterBody2D.new()
+	player.collision_layer = 1
+	player.collision_mask = 0
 	player.add_to_group(&"playable_character")
 	player.position = Vector2(180.0, 0.0)
+	var player_collision := CollisionShape2D.new()
+	var player_shape := CircleShape2D.new()
+	player_shape.radius = 15.0
+	player_collision.shape = player_shape
+	player.add_child(player_collision)
 	world.add_child(player)
 
 	var game_over_count := [0]
@@ -41,7 +48,8 @@ func _run() -> void:
 		await physics_frame
 		if slime.state == SlimeScript.State.ENGULFING:
 			break
-	_expect(slime.state == SlimeScript.State.ENGULFING, "Slime must start engulfing on contact.")
+	_expect(slime.state == SlimeScript.State.ENGULFING, "Slime must start engulfing on physical contact.")
+	_expect(slime.get_slide_collision_count() > 0 or slime.global_position.distance_to(player.global_position) <= slime.contact_radius, "Slime must reach the player collision boundary before engulfing.")
 	_expect(game_over_count[0] == 0, "Game Over must not happen at the start of engulfing.")
 
 	# Once caught, the player is drawn into the Slime and cannot simply walk away.
