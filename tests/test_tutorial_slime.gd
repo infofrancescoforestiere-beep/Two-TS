@@ -6,6 +6,11 @@ const SlimeScript = preload("res://scripts/tutorial_slime.gd")
 class MockPlayer extends CharacterBody2D:
 	var hearts: int = 3
 	var damage_calls: int = 0
+	var movement_input: Vector2 = Vector2.ZERO
+
+	func _physics_process(_delta: float) -> void:
+		velocity = movement_input.normalized() * 240.0
+		move_and_slide()
 
 	func take_damage(amount: int) -> void:
 		if amount > 0:
@@ -77,11 +82,26 @@ func _run() -> void:
 	_expect(slime.get_slide_collision_count() > 0 or slime.global_position.distance_to(player.global_position) <= slime.contact_radius, "Slime must reach the player collision boundary before engulfing.")
 	_expect(game_over_count[0] == 0, "Game Over must not happen at the start of engulfing.")
 
-	# Once caught, the player is drawn into the Slime and cannot simply walk away.
-	player.global_position = slime.global_position + Vector2(500.0, 0.0)
-	await physics_frame
-	_expect(player.global_position.distance_to(slime.global_position) < 50.0, "Slime must pull the caught player into its body.")
+	# A player who moves outward can break free before the three-second engulfing sequence completes.
+	player.movement_input = Vector2.RIGHT
+	for _frame in range(30):
+		await physics_frame
+		if slime.state != SlimeScript.State.ENGULFING:
+			break
+	_expect(slime.state == SlimeScript.State.CHASING, "Moving away from the Slime must cancel engulfing before completion.")
+	_expect(player.scale.is_equal_approx(Vector2.ONE), "Escaping must restore the player's original scale.")
+	_expect(game_over_count[0] == 0, "Escaping before the timer ends must not trigger Game Over.")
 
+	# Reset the encounter and remain still to verify that an uninterrupted capture still defeats the player.
+	player.movement_input = Vector2.ZERO
+	player.global_position = Vector2(80.0, 0.0)
+	slime.global_position = Vector2.ZERO
+	slime.state = SlimeScript.State.CHASING
+	for _frame in range(120):
+		await physics_frame
+		if slime.state == SlimeScript.State.ENGULFING:
+			break
+	_expect(slime.state == SlimeScript.State.ENGULFING, "The Slime must be able to catch the player again after an escape.")
 	for _frame in range(30):
 		await physics_frame
 		if slime.state == SlimeScript.State.CONSUMED:
