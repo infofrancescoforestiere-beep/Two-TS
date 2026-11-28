@@ -83,33 +83,38 @@ func _update_engulfing(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
 
+	# The three-second deadline continues even while the player is struggling outward.
+	engulf_elapsed = minf(engulf_elapsed + delta, engulf_duration)
+	var progress := clampf(engulf_elapsed / engulf_duration, 0.0, 1.0)
+	var scale_factor := lerpf(1.0, final_player_scale, progress)
+	target.scale = _initial_target_scale * scale_factor
+
+	# Once the full capture duration has elapsed, escape is no longer possible.
+	if progress >= 1.0:
+		_change_state(State.CONSUMED)
+		if not _game_over_emitted:
+			_game_over_emitted = true
+			engulf_progress_changed.emit(1.0)
+			tutorial_game_over.emit()
+		return
+
 	var target_offset := target.global_position - global_position
 	var outward_direction := target_offset.normalized()
 	var target_body := target as CharacterBody2D
 	if target_body != null and outward_direction.length_squared() > 0.001:
 		var escape_velocity := target_body.velocity.dot(outward_direction)
 		if escape_velocity >= escape_speed_threshold:
-			# Let deliberate outward movement work against the engulfing pull.
+			# Outward movement is allowed, but it does not pause the engulfing deadline.
 			if target_offset.length() >= escape_distance:
 				_cancel_engulfing()
 				return
-			engulf_progress_changed.emit(clampf(engulf_elapsed / engulf_duration, 0.0, 1.0))
+			engulf_progress_changed.emit(progress)
 			return
 
-	engulf_elapsed = minf(engulf_elapsed + delta, engulf_duration)
-	var progress := clampf(engulf_elapsed / engulf_duration, 0.0, 1.0)
 	var pull_progress := 1.0 - pow(1.0 - progress, 2.0)
-	if is_instance_valid(target):
-		# The victim is drawn into the Slime instead of being consumed from a distance.
-		target.global_position = global_position + _engulf_start_offset * (1.0 - pull_progress)
-		var scale_factor := lerpf(1.0, final_player_scale, progress)
-		target.scale = _initial_target_scale * scale_factor
+	# The victim is drawn into the Slime instead of being consumed from a distance.
+	target.global_position = global_position + _engulf_start_offset * (1.0 - pull_progress)
 	engulf_progress_changed.emit(progress)
-	if progress >= 1.0:
-		_change_state(State.CONSUMED)
-		if not _game_over_emitted:
-			_game_over_emitted = true
-			tutorial_game_over.emit()
 
 func _cancel_engulfing() -> void:
 	if is_instance_valid(target):
