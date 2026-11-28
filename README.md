@@ -45,7 +45,7 @@ La caduta dal soffitto e la sequenza cinematografica del ritorno nell'ultimo pia
 
 ## Stato attuale
 
-Il prototipo autonomo è implementato e la validazione automatica su Godot 4.4.1 è stata superata.
+Il prototipo di base aveva superato la validazione automatica su Godot 4.4.1. Le modifiche recenti alla fuga durante l'inglobamento hanno aggiunto nuovi test; il loro esito CI non è ancora stato confermato.
 
 Comportamento presente:
 
@@ -53,7 +53,7 @@ Comportamento presente:
 - collisione fisica con muri e giocatore (corpo circolare, layer nemici e mask ambiente/giocatore);
 - avvio dell'inglobamento al contatto fisico; il raggio di contatto predefinito tiene conto dei collider del Cittadino e dello Slime;
 - inglobamento progressivo del giocatore;
-- possibilità di liberarsi muovendosi con decisione verso l'esterno prima che il timer termini;
+- possibilità di liberarsi muovendosi con decisione verso l'esterno prima che il timer di tre secondi termini; il tentativo di fuga non mette in pausa il timer;
 - ripristino della scala e ritorno all'inseguimento se il giocatore si libera;
 - riduzione progressiva della scala del giocatore durante una cattura non interrotta;
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
