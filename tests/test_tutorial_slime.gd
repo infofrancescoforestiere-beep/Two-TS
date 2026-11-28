@@ -91,6 +91,7 @@ func _run() -> void:
 	_expect(slime.state == SlimeScript.State.CHASING, "Moving away from the Slime must cancel engulfing before completion.")
 	_expect(player.scale.is_equal_approx(Vector2.ONE), "Escaping must restore the player's original scale.")
 	_expect(game_over_count[0] == 0, "Escaping before the timer ends must not trigger Game Over.")
+	_expect(not progress_values.is_empty() and is_zero_approx(progress_values.back()), "Escaping must reset the engulf progress to zero.")
 
 	# Reset the encounter and remain still to verify that an uninterrupted capture still defeats the player.
 	player.movement_input = Vector2.ZERO
