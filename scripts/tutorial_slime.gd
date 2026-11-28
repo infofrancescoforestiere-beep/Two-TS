@@ -9,7 +9,7 @@ enum State {
 	DORMANT,
 	CHASING,
 	ENGULFING,
-	DEFEATED
+	CONSUMED
 }
 
 @export var target_group: StringName = &"playable_character"
@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
-	if state == State.DEFEATED:
+	if state == State.CONSUMED:
 		velocity = Vector2.ZERO
 		return
 
@@ -88,7 +88,7 @@ func _update_engulfing(delta: float) -> void:
 		target.scale = _initial_target_scale * scale_factor
 	engulf_progress_changed.emit(progress)
 	if progress >= 1.0:
-		_change_state(State.DEFEATED)
+		_change_state(State.CONSUMED)
 		if not _game_over_emitted:
 			_game_over_emitted = true
 			tutorial_game_over.emit()
@@ -97,7 +97,7 @@ func _draw() -> void:
 	var progress := 0.0
 	if state == State.ENGULFING:
 		progress = clampf(engulf_elapsed / engulf_duration, 0.0, 1.0)
-	elif state == State.DEFEATED:
+	elif state == State.CONSUMED:
 		progress = 1.0
 
 	var base_radius := lerpf(22.0, engulf_visual_radius, progress)
