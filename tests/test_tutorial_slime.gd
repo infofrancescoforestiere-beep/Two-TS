@@ -88,6 +88,7 @@ func _run() -> void:
 		await physics_frame
 		if slime.state == SlimeScript.State.ENGULFING:
 			break
+	print("PATH DEBUG slime=", slime.global_position, " player=", player.global_position, " velocity=", slime.velocity, " state=", slime.state, " avoidance=", slime._find_avoidance_direction((player.global_position - slime.global_position).normalized()))
 	_expect(slime.state == SlimeScript.State.ENGULFING, "The Slime must navigate around a finite wall and reach the player.")
 	path_wall.queue_free()
 	await physics_frame
