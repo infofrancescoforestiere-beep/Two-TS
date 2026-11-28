@@ -73,6 +73,8 @@ func _run() -> void:
 	_expect(slime.global_position.distance_to(player.global_position) > slime.contact_radius, "The Slime must remain separated from the player by the wall.")
 	wall.collision_layer = 0
 	wall.position = Vector2(-1000.0, 0.0)
+	slime.global_position = Vector2.ZERO
+	slime.velocity = Vector2.ZERO
 	await physics_frame
 
 	# A finite obstacle must be navigable: the Slime should go around it instead of remaining stuck.
@@ -89,7 +91,6 @@ func _run() -> void:
 		await physics_frame
 		if slime.state == SlimeScript.State.ENGULFING:
 			break
-	print("PATH DEBUG slime=", slime.global_position, " player=", player.global_position, " velocity=", slime.velocity, " state=", slime.state, " avoid=", slime._find_avoidance_direction((player.global_position - slime.global_position).normalized()), " direct_clear=", slime._is_corridor_clear((player.global_position - slime.global_position).normalized(), minf(slime.global_position.distance_to(player.global_position), slime.avoidance_probe_distance)))
 	_expect(slime.state == SlimeScript.State.ENGULFING, "The Slime must navigate around a finite wall and reach the player.")
 	path_wall.free()
 	await physics_frame
