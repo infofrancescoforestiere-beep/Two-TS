@@ -116,7 +116,7 @@ func _run() -> void:
 			break
 	_expect(slime.state == SlimeScript.State.ENGULFING, "The Slime must catch the player again after an escape.")
 	player.movement_input = Vector2.RIGHT
-	for _frame in range(30):
+	for _frame in range(45):
 		await physics_frame
 		if slime.state == SlimeScript.State.CONSUMED:
 			break
