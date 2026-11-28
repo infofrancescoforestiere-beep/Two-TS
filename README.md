@@ -44,11 +44,14 @@ Il prototipo autonomo è implementato e la validazione automatica su Godot 4.4.1
 Comportamento presente:
 
 - rilevamento del Cittadino e inseguimento;
-- avvio dell'inglobamento al contatto;
+- collisione fisica con muri e giocatore (corpo circolare, layer nemici e mask ambiente/giocatore);
+- avvio dell'inglobamento al contatto fisico; il raggio di contatto predefinito tiene conto dei collider del Cittadino e dello Slime;
 - trascinamento progressivo del giocatore verso il centro dello Slime;
 - riduzione progressiva della scala del giocatore;
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
 - completamento dell'inglobamento e segnale di Game Over emesso una sola volta.
+
+La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Il test copre la collisione diretta, non il pathfinding attorno agli ostacoli.
 
 I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo.
 
