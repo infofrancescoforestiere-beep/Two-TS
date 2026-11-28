@@ -45,7 +45,7 @@ La caduta dal soffitto e la sequenza cinematografica del ritorno nell'ultimo pia
 
 ## Stato attuale
 
-Il prototipo di base aveva superato la validazione automatica su Godot 4.4.1. Le modifiche recenti alla fuga durante l'inglobamento hanno aggiunto nuovi test; il loro esito CI non è ancora stato confermato.
+Il prototipo e la meccanica di fuga hanno superato la validazione automatica su Godot 4.4.1. La suite include una regressione che verifica sia la fuga riuscita prima della scadenza, sia il fatto che spingere contro un ostacolo non sospenda il timer.
 
 Comportamento presente:
 
@@ -59,7 +59,7 @@ Comportamento presente:
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
 - completamento dell'inglobamento e segnale di Game Over emesso una sola volta.
 
-La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica inoltre che il Game Over da inglobamento non sottragga cuori né chiami il danno standard. Il test copre la collisione diretta, non il pathfinding attorno agli ostacoli.
+La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica la fuga prima della scadenza, la ricattura e il Game Over quando il giocatore continua a spingere contro un ostacolo senza riuscire a liberarsi. Il Game Over da inglobamento non sottrae cuori né chiama il danno standard. Il test copre la collisione diretta, non il pathfinding attorno agli ostacoli.
 
 I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo.
 
