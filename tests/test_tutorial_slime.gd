@@ -43,6 +43,23 @@ func _run() -> void:
 	await physics_frame
 	_expect(slime.state == SlimeScript.State.CHASING, "Slime must detect the player and enter chase state.")
 
+	# The Slime must respect solid geometry instead of passing through walls.
+	var wall := StaticBody2D.new()
+	wall.collision_layer = 1
+	wall.position = Vector2(40.0, 0.0)
+	var wall_collision := CollisionShape2D.new()
+	var wall_shape := RectangleShape2D.new()
+	wall_shape.size = Vector2(10.0, 100.0)
+	wall_collision.shape = wall_shape
+	wall.add_child(wall_collision)
+	world.add_child(wall)
+	for _frame in range(20):
+		await physics_frame
+	_expect(slime.state == SlimeScript.State.CHASING, "A solid wall must prevent the Slime from starting engulfing through it.")
+	_expect(slime.global_position.distance_to(player.global_position) > slime.contact_radius, "The Slime must remain separated from the player by the wall.")
+	wall.queue_free()
+	await physics_frame
+
 	for _frame in range(120):
 		await physics_frame
 		if slime.state == SlimeScript.State.ENGULFING:
