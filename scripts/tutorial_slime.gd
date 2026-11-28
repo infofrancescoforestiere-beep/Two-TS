@@ -15,6 +15,8 @@ enum State {
 @export var target_group: StringName = &"playable_character"
 @export_range(1.0, 2000.0, 1.0) var detection_radius: float = 300.0
 @export_range(1.0, 500.0, 1.0) var movement_speed: float = 90.0
+@export_range(16.0, 256.0, 1.0) var avoidance_probe_distance: float = 80.0
+@export_range(1.0, 40.0, 1.0) var avoidance_clearance: float = 20.0
 @export_range(1.0, 200.0, 1.0) var contact_radius: float = 40.0
 @export_range(0.1, 30.0, 0.1) var engulf_duration: float = 3.0
 @export_range(1.0, 300.0, 1.0) var escape_distance: float = 64.0
@@ -68,8 +70,55 @@ func _find_target() -> Node2D:
 
 func _chase_target() -> void:
 	var offset := target.global_position - global_position
-	velocity = offset.normalized() * movement_speed
+	var desired_direction := offset.normalized()
+	if desired_direction.length_squared() < 0.001:
+		velocity = Vector2.ZERO
+		return
+
+	var probe_distance := minf(offset.length(), avoidance_probe_distance)
+	var chase_direction := desired_direction
+	if not _is_corridor_clear(chase_direction, probe_distance):
+		chase_direction = _find_avoidance_direction(desired_direction)
+
+	velocity = chase_direction * movement_speed
 	move_and_slide()
+
+func _find_avoidance_direction(desired_direction: Vector2) -> Vector2:
+	# Prefer the smallest detour that has enough clearance for the Slime's body.
+	var candidate_angles := PackedFloat32Array([45.0, -45.0, 60.0, -60.0, 75.0, -75.0, 90.0, -90.0, 120.0, -120.0, 150.0, -150.0])
+	var best_direction := Vector2.ZERO
+	var best_score := -INF
+	for angle_degrees in candidate_angles:
+		var candidate := desired_direction.rotated(deg_to_rad(angle_degrees))
+		if not _is_corridor_clear(candidate, avoidance_probe_distance):
+			continue
+		var score := candidate.dot(desired_direction)
+		if score > best_score:
+			best_score = score
+			best_direction = candidate
+	return best_direction
+
+func _is_corridor_clear(direction: Vector2, distance: float) -> bool:
+	if direction.length_squared() < 0.001 or distance <= 0.0:
+		return false
+
+	var space := get_world_2d().direct_space_state
+	var side_offset := direction.orthogonal() * avoidance_clearance
+	var ray_offsets: Array[Vector2] = [Vector2.ZERO, side_offset, -side_offset]
+	var excluded_rids: Array[RID] = [get_rid()]
+	if is_instance_valid(target):
+		excluded_rids.append(target.get_rid())
+
+	for ray_offset in ray_offsets:
+		var query := PhysicsRayQueryParameters2D.create(
+			global_position + ray_offset,
+			global_position + ray_offset + direction * distance,
+			collision_mask
+		)
+		query.exclude = excluded_rids
+		if not space.intersect_ray(query).is_empty():
+			return false
+	return true
 
 func _begin_engulfing() -> void:
 	velocity = Vector2.ZERO
