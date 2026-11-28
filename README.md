@@ -37,6 +37,24 @@ Anche la caduta dal soffitto e la divisione presso pozze del pavimento sono comp
 - Registrare provenienza e licenze di ogni codice o risorsa esterna eventualmente utilizzata.
 - Non assegnare una licenza permissiva al progetto senza una decisione esplicita.
 
-## Stato
+## Stato attuale
 
-Repository appena avviato. Specifica comportamentale iniziale; implementazione e test automatici da realizzare.
+Il prototipo autonomo è implementato e la validazione automatica su Godot 4.4.1 è stata superata.
+
+Comportamento presente:
+
+- rilevamento del Cittadino e inseguimento;
+- avvio dell'inglobamento al contatto;
+- trascinamento progressivo del giocatore verso il centro dello Slime;
+- riduzione progressiva della scala del giocatore;
+- corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
+- completamento dell'inglobamento e segnale di Game Over emesso una sola volta.
+
+I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo.
+
+## Limiti ancora aperti
+
+- La grafica è un segnaposto procedurale, non l'artwork definitivo.
+- Collisioni con muri e integrazione nella scena reale del tutorial non sono ancora collaudate.
+- Il segnale di Game Over deve ancora essere collegato al flusso di fine tutorial di TWO.
+- Non è stata eseguita una prova visiva in una build giocabile: la verifica attuale è automatizzata e headless.
