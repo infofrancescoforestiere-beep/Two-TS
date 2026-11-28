@@ -93,21 +93,34 @@ func _run() -> void:
 	_expect(game_over_count[0] == 0, "Escaping before the timer ends must not trigger Game Over.")
 	_expect(not progress_values.is_empty() and is_zero_approx(progress_values.back()), "Escaping must reset the engulf progress to zero.")
 
-	# Reset the encounter and remain still to verify that an uninterrupted capture still defeats the player.
+	# Re-enter the capture zone, then try to escape while a wall prevents enough outward movement.
+	# The deadline must continue; repeatedly pushing against an obstacle cannot pause it.
 	player.movement_input = Vector2.ZERO
+	player.collision_mask = 1
 	player.global_position = Vector2(80.0, 0.0)
 	slime.global_position = Vector2.ZERO
 	slime.state = SlimeScript.State.CHASING
+	var escape_wall := StaticBody2D.new()
+	escape_wall.collision_layer = 1
+	escape_wall.position = Vector2(100.0, 0.0)
+	var escape_wall_collision := CollisionShape2D.new()
+	var escape_wall_shape := RectangleShape2D.new()
+	escape_wall_shape.size = Vector2(10.0, 100.0)
+	escape_wall_collision.shape = escape_wall_shape
+	escape_wall.add_child(escape_wall_collision)
+	world.add_child(escape_wall)
+
 	for _frame in range(120):
 		await physics_frame
 		if slime.state == SlimeScript.State.ENGULFING:
 			break
-	_expect(slime.state == SlimeScript.State.ENGULFING, "The Slime must be able to catch the player again after an escape.")
-	for _frame in range(30):
+	_expect(slime.state == SlimeScript.State.ENGULFING, "The Slime must catch the player again after an escape.")
+	player.movement_input = Vector2.RIGHT
+	for _frame in range(45):
 		await physics_frame
 		if slime.state == SlimeScript.State.CONSUMED:
 			break
-	_expect(slime.state == SlimeScript.State.CONSUMED, "Slime must finish engulfing and defeat the tutorial player.")
+	_expect(slime.state == SlimeScript.State.CONSUMED, "The engulfing deadline must expire even while the player keeps trying to escape against a wall.")
 	_expect(game_over_count[0] == 1, "Tutorial Game Over signal must be emitted exactly once.")
 	_expect(not progress_values.is_empty() and progress_values.back() >= 1.0, "Engulf progress must reach 100 percent.")
 	_expect(player.scale.x < 0.2 and player.scale.y < 0.2, "Player must visibly shrink during engulfing.")
