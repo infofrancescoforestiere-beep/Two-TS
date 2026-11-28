@@ -44,6 +44,11 @@ func _run() -> void:
 	_expect(slime.state == SlimeScript.State.ENGULFING, "Slime must start engulfing on contact.")
 	_expect(game_over_count[0] == 0, "Game Over must not happen at the start of engulfing.")
 
+	# Once caught, the player is drawn into the Slime and cannot simply walk away.
+	player.global_position = slime.global_position + Vector2(500.0, 0.0)
+	await physics_frame
+	_expect(player.global_position.distance_to(slime.global_position) < 50.0, "Slime must pull the caught player into its body.")
+
 	for _frame in range(30):
 		await physics_frame
 		if slime.state == SlimeScript.State.DEFEATED:
