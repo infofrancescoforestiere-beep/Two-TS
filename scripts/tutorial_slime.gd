@@ -18,12 +18,23 @@ enum State {
 @export_range(1.0, 200.0, 1.0) var contact_radius: float = 22.0
 @export_range(0.1, 30.0, 0.1) var engulf_duration: float = 3.0
 @export_range(0.0, 1.0, 0.01) var final_player_scale: float = 0.08
+@export_range(16.0, 80.0, 1.0) var engulf_visual_radius: float = 38.0
 
 var state: State = State.DORMANT
 var target: Node2D
 var engulf_elapsed: float = 0.0
 var _initial_target_scale: Vector2 = Vector2.ONE
+var _engulf_start_offset: Vector2 = Vector2.ZERO
 var _game_over_emitted: bool = false
+var _visual_time: float = 0.0
+
+func _ready() -> void:
+	# Draw the engulfing mass in front of the player so it visibly closes around them.
+	z_index = 1
+
+func _process(delta: float) -> void:
+	_visual_time += delta
+	queue_redraw()
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEFEATED:
@@ -62,13 +73,17 @@ func _begin_engulfing() -> void:
 	velocity = Vector2.ZERO
 	engulf_elapsed = 0.0
 	_initial_target_scale = target.scale
+	_engulf_start_offset = target.global_position - global_position
 	_change_state(State.ENGULFING)
 	engulf_progress_changed.emit(0.0)
 
 func _update_engulfing(delta: float) -> void:
 	engulf_elapsed = minf(engulf_elapsed + delta, engulf_duration)
 	var progress := clampf(engulf_elapsed / engulf_duration, 0.0, 1.0)
+	var pull_progress := 1.0 - pow(1.0 - progress, 2.0)
 	if is_instance_valid(target):
+		# The victim is drawn into the Slime instead of being consumed from a distance.
+		target.global_position = global_position + _engulf_start_offset * (1.0 - pull_progress)
 		var scale_factor := lerpf(1.0, final_player_scale, progress)
 		target.scale = _initial_target_scale * scale_factor
 	engulf_progress_changed.emit(progress)
@@ -77,6 +92,47 @@ func _update_engulfing(delta: float) -> void:
 		if not _game_over_emitted:
 			_game_over_emitted = true
 			tutorial_game_over.emit()
+
+func _draw() -> void:
+	var progress := 0.0
+	if state == State.ENGULFING:
+		progress = clampf(engulf_elapsed / engulf_duration, 0.0, 1.0)
+	elif state == State.DEFEATED:
+		progress = 1.0
+
+	var base_radius := lerpf(22.0, engulf_visual_radius, progress)
+	var wobble := sin(_visual_time * (5.0 if state == State.CHASING else 2.8)) * (2.0 + progress * 2.0)
+	var body_radius := base_radius + wobble
+	var points := PackedVector2Array()
+	const POINT_COUNT := 24
+	for index in range(POINT_COUNT):
+		var angle := TAU * float(index) / float(POINT_COUNT)
+		var unevenness := 1.0 + 0.075 * sin(angle * 3.0 + _visual_time * 2.0)
+		points.append(Vector2(cos(angle) * body_radius * unevenness, sin(angle) * body_radius * 0.82 * unevenness))
+
+	var body_color := Color("#73b94f")
+	body_color.a = 0.88 if state == State.ENGULFING else 1.0
+	draw_colored_polygon(points, body_color)
+	for index in range(POINT_COUNT):
+		var next_index := (index + 1) % POINT_COUNT
+		draw_line(points[index], points[next_index], Color("#365c2d"), 2.5, true)
+
+	# Two simple eyes keep the placeholder readable before final art is produced.
+	var eye_offset := minf(8.0, body_radius * 0.28)
+	draw_circle(Vector2(-eye_offset, -4.0), 3.2, Color("#f4f0dc"))
+	draw_circle(Vector2(eye_offset, -4.0), 3.2, Color("#f4f0dc"))
+	draw_circle(Vector2(-eye_offset, -4.0), 1.5, Color("#20251b"))
+	draw_circle(Vector2(eye_offset, -4.0), 1.5, Color("#20251b"))
+
+	# A wet highlight makes the body read as gelatin rather than a solid blob.
+	draw_ellipse_placeholder(Vector2(-body_radius * 0.28, -body_radius * 0.34), Vector2(body_radius * 0.22, body_radius * 0.10), Color(1.0, 1.0, 1.0, 0.28))
+
+func draw_ellipse_placeholder(center: Vector2, radii: Vector2, color: Color) -> void:
+	var highlight := PackedVector2Array()
+	for index in range(12):
+		var angle := TAU * float(index) / 12.0
+		highlight.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
+	draw_colored_polygon(highlight, color)
 
 func _change_state(next_state: State) -> void:
 	if state == next_state:
