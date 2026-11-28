@@ -15,7 +15,7 @@ enum State {
 @export var target_group: StringName = &"playable_character"
 @export_range(1.0, 2000.0, 1.0) var detection_radius: float = 300.0
 @export_range(1.0, 500.0, 1.0) var movement_speed: float = 90.0
-@export_range(1.0, 200.0, 1.0) var contact_radius: float = 22.0
+@export_range(1.0, 200.0, 1.0) var contact_radius: float = 40.0
 @export_range(0.1, 30.0, 0.1) var engulf_duration: float = 3.0
 @export_range(0.0, 1.0, 0.01) var final_player_scale: float = 0.08
 @export_range(16.0, 80.0, 1.0) var engulf_visual_radius: float = 38.0
