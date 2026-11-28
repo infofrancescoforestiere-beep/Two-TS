@@ -4,7 +4,7 @@ Laboratorio autonomo per progettare, sviluppare e collaudare lo Slime che compar
 
 ## Comportamento previsto
 
-Questo Slime è un predatore da contatto. **Non sputa proiettili e non lascia pozze viscose.**
+Questo Slime è il predatore del tutorial. **La riproduzione asessuata incontrollata tramite pozze riproduttive è una peculiarità esclusiva di questo incontro/tutorial** e non va generalizzata agli altri Slime. Il prototipo TS attuale si concentra sull'inseguimento, la cattura e l'inglobamento; il sistema delle pozze riproduttive e della generazione dei discendenti resta da implementare e collaudare separatamente.
 
 Il suo comportamento da realizzare e verificare comprende:
 
@@ -24,17 +24,17 @@ La minaccia deve comunicare urgenza: il giocatore deve capire che deve fuggire. 
 - Mantenere il codice modulare e documentare le interfacce necessarie per la futura integrazione.
 - Importare in TWO soltanto una versione verificata e adattata alla sua architettura.
 
-## Distinzione dal miniboss Slime del secondo piano
+## Ritorno dello Slime nell'ultimo piano
 
-Questo componente **non è** il miniboss della stanza `floor_2_slime` di TWO. Il miniboss è un incontro distinto: precipita al centro dell'arena, lascia pozze che rallentano e generano altri Slime, può essere danneggiato con la spada o con pietre affilate e ha una propria sequenza di morte. Non importare TS nell'arena del miniboss e non trasferire a TS le sue meccaniche di proliferazione, pozze o vulnerabilità.
+Lo stesso Slime tornerà nell'ultimo piano come rivincita personale: una sola volta per personaggio, con una sequenza di diapositive che richiama la morte nel tutorial. La vittoria sbloccherà permanentemente un oggetto del set personale del personaggio. Dopo quella prima vittoria, lo Slime potrà ricomparire come miniboss ordinario, senza flashback e senza la ricompensa esclusiva.
 
-TS resta il predatore didattico da inseguimento e inglobamento: il suo esito è il Game Over del tutorial, senza passare dal sistema standard dei cuori.
+Questa progressione narrativa e il sistema di ricompense appartengono al gioco principale: non sono implementati in questo laboratorio autonomo.
 
 ## Fuori ambito
 
-Gli Slime delle normali partite — compresi sputo, mira predittiva, varianti turbo, schizzanti ed elementali, e le relative pozze — non fanno parte di questo laboratorio.
+Gli Slime ordinari e le loro varianti — sputo, mira predittiva, turbo, schizzanti ed elementali, chiazze viscose e relativi effetti — non fanno parte di questo laboratorio.
 
-Anche la caduta dal soffitto e la divisione presso pozze del pavimento sono componenti distinti: non vanno aggiunti qui senza una decisione esplicita.
+La caduta dal soffitto e la sequenza cinematografica del ritorno nell'ultimo piano sono componenti del gioco principale, non del prototipo autonomo TS.
 
 ## Regole di sviluppo
 
@@ -52,8 +52,10 @@ Comportamento presente:
 - rilevamento del Cittadino e inseguimento;
 - collisione fisica con muri e giocatore (corpo circolare, layer nemici e mask ambiente/giocatore);
 - avvio dell'inglobamento al contatto fisico; il raggio di contatto predefinito tiene conto dei collider del Cittadino e dello Slime;
-- trascinamento progressivo del giocatore verso il centro dello Slime;
-- riduzione progressiva della scala del giocatore;
+- inglobamento progressivo del giocatore;
+- possibilità di liberarsi muovendosi con decisione verso l'esterno prima che il timer termini;
+- ripristino della scala e ritorno all'inseguimento se il giocatore si libera;
+- riduzione progressiva della scala del giocatore durante una cattura non interrotta;
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
 - completamento dell'inglobamento e segnale di Game Over emesso una sola volta.
 
