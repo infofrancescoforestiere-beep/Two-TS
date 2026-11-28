@@ -3,6 +3,15 @@ extends SceneTree
 const SlimeScene = preload("res://scenes/tutorial_slime.tscn")
 const SlimeScript = preload("res://scripts/tutorial_slime.gd")
 
+class MockPlayer extends CharacterBody2D:
+	var hearts: int = 3
+	var damage_calls: int = 0
+
+	func take_damage(amount: int) -> void:
+		if amount > 0:
+			damage_calls += 1
+			hearts = maxi(0, hearts - amount)
+
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -18,7 +27,7 @@ func _run() -> void:
 	slime.engulf_duration = 0.12
 	world.add_child(slime)
 
-	var player := CharacterBody2D.new()
+	var player := MockPlayer.new()
 	player.collision_layer = 1
 	player.collision_mask = 0
 	player.add_to_group(&"playable_character")
@@ -81,6 +90,7 @@ func _run() -> void:
 	_expect(game_over_count[0] == 1, "Tutorial Game Over signal must be emitted exactly once.")
 	_expect(not progress_values.is_empty() and progress_values.back() >= 1.0, "Engulf progress must reach 100 percent.")
 	_expect(player.scale.x < 0.2 and player.scale.y < 0.2, "Player must visibly shrink during engulfing.")
+	_expect(player.hearts == 3 and player.damage_calls == 0, "Tutorial engulfing must trigger Game Over without applying standard heart damage.")
 
 	world.free()
 	if failures.is_empty():
