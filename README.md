@@ -51,7 +51,7 @@ Comportamento presente:
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
 - completamento dell'inglobamento e segnale di Game Over emesso una sola volta.
 
-La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Il test copre la collisione diretta, non il pathfinding attorno agli ostacoli.
+La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica inoltre che il Game Over da inglobamento non sottragga cuori né chiami il danno standard. Il test copre la collisione diretta, non il pathfinding attorno agli ostacoli.
 
 I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo.
 
