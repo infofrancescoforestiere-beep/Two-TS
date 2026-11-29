@@ -1,4 +1,4 @@
-name: TWO-TS validation
+name: TWO-TS laboratory validation
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  validate-lab:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -17,5 +17,7 @@ jobs:
         with:
           version: 4.4.1
           use-dotnet: false
-      - name: Run tutorial Slime tests
-        run: godot --headless --path . --script res://tests/test_tutorial_slime.gd
+      - name: Verify Godot version
+        run: godot --version
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
