@@ -33,6 +33,8 @@ var _engulf_start_offset: Vector2 = Vector2.ZERO
 var _game_over_emitted: bool = false
 var _visual_time: float = 0.0
 var _trail_distance_since_puddle: float = 0.0
+var _trail_start_position: Vector2 = Vector2.ZERO
+var _trail_start_initialized: bool = false
 
 func _ready() -> void:
 	# Draw the engulfing mass in front of the player so it visibly closes around them.
@@ -90,15 +92,19 @@ func _record_reproduction_trail(previous_position: Vector2, current_position: Ve
 	var spacing := _get_body_diameter() * reproduction_spacing_diameters
 	var remaining := segment_length
 	var segment_start := previous_position
+	if not _trail_start_initialized:
+		_trail_start_position = previous_position
+		_trail_start_initialized = true
 
 	while _trail_distance_since_puddle + remaining >= spacing:
 		var distance_to_deposit := spacing - _trail_distance_since_puddle
 		var deposit_path_position := segment_start + direction * distance_to_deposit
-		# Leave one full empty footprint between the Slime and the next puddle.
-		var puddle_position := deposit_path_position - direction * spacing
+		# Use the actual point at the beginning of this travelled path interval.
+		# This remains correct when the Slime turns or reverses direction.
 		var puddle := reproduction_puddle_scene.instantiate() as Node2D
 		get_parent().add_child(puddle)
-		puddle.global_position = puddle_position
+		puddle.global_position = _trail_start_position
+		_trail_start_position = deposit_path_position
 		remaining -= distance_to_deposit
 		segment_start = deposit_path_position
 		_trail_distance_since_puddle = 0.0
