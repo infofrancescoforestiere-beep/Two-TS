@@ -1,7 +1,7 @@
 extends Node2D
 class_name TutorialSlimePuddle
 
-const TutorialSlimeScene = preload("res://scenes/tutorial_slime.tscn")
+const TutorialSlimeScene = preload("res://scenes/tutorial_slime_offspring.tscn")
 
 var _hatched: bool = false
 var _visual_time: float = 0.0
@@ -18,7 +18,6 @@ func hatch() -> Node2D:
 		return null
 	_hatched = true
 	var slime := TutorialSlimeScene.instantiate() as Node2D
-	slime.set("reproduction_enabled", false)
 	get_parent().add_child(slime)
 	slime.global_position = global_position
 	queue_free()
