@@ -153,6 +153,19 @@ func _run() -> void:
 		if spawned_slime != null:
 			_expect(not bool(spawned_slime.get("reproduction_enabled")), "Slimes born from puddles must not reproduce.")
 
+	# A curved path must deposit at the real path start, not behind the final segment's direction.
+	var curved_breeder = SlimeScene.instantiate()
+	curved_breeder.reproduction_enabled = true
+	curved_breeder.reproduction_puddle_scene = PuddleScene
+	curved_breeder.global_position = Vector2(900.0, 900.0)
+	world.add_child(curved_breeder)
+	curved_breeder._record_reproduction_trail(Vector2(900.0, 900.0), Vector2(940.0, 900.0))
+	_expect(not _has_puddle_at(Vector2(900.0, 900.0)), "A curved trail must not deposit before two body diameters have been travelled.")
+	curved_breeder._record_reproduction_trail(Vector2(940.0, 900.0), Vector2(940.0, 940.0))
+	_expect(_has_puddle_at(Vector2(900.0, 900.0)), "A right-angle turn must leave the puddle at the true beginning of the travelled path.")
+	curved_breeder._record_reproduction_trail(Vector2(940.0, 940.0), Vector2(860.0, 940.0))
+	_expect(_has_puddle_at(Vector2(940.0, 940.0)), "A reversal must preserve the previous path point as the next puddle location.")
+
 	# Automatic hatching uses a short test-only incubation; production defaults remain 3–5 seconds.
 	var automatic_puddle = PuddleScene.instantiate()
 	automatic_puddle.incubation_min_seconds = 0.1
@@ -177,6 +190,12 @@ func _run() -> void:
 			push_error(failure)
 		print("TWO-TS TESTS: FAIL (%d)" % failures.size())
 		quit(1)
+
+func _has_puddle_at(position: Vector2) -> bool:
+	for puddle in get_nodes_in_group(&"tutorial_slime_puddle"):
+		if (puddle as Node2D).global_position.is_equal_approx(position):
+			return true
+	return false
 
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
