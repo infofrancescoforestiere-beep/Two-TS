@@ -28,6 +28,7 @@ func _run() -> void:
 	root.add_child(world)
 
 	var slime = SlimeScene.instantiate()
+	slime.reproduction_enabled = false
 	slime.detection_radius = 100.0
 	slime.movement_speed = 240.0
 	slime.engulf_duration = 0.5
