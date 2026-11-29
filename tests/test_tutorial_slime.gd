@@ -134,14 +134,14 @@ func _run() -> void:
 	breeder.reproduction_puddle_scene = PuddleScene
 	breeder.global_position = Vector2(500.0, 500.0)
 	world.add_child(breeder)
-	breeder._record_reproduction_trail(Vector2.ZERO, Vector2(79.0, 0.0))
+	breeder._record_reproduction_trail(Vector2(500.0, 500.0), Vector2(579.0, 500.0))
 	_expect(get_nodes_in_group(&"tutorial_slime_puddle").is_empty(), "No puddle may appear before the full empty-plus-puddle spacing has been travelled.")
-	breeder._record_reproduction_trail(Vector2(79.0, 0.0), Vector2(80.0, 0.0))
+	breeder._record_reproduction_trail(Vector2(579.0, 500.0), Vector2(580.0, 500.0))
 	var puddles := get_nodes_in_group(&"tutorial_slime_puddle")
 	_expect(puddles.size() == 1, "The original Slime must leave its first puddle after travelling two body diameters.")
 	if puddles.size() == 1:
-		_expect((puddles[0] as Node2D).global_position.is_equal_approx(Vector2.ZERO), "The first puddle must be left behind at the start of the travelled trail.")
-	breeder._record_reproduction_trail(Vector2(80.0, 0.0), Vector2(160.0, 0.0))
+		_expect((puddles[0] as Node2D).global_position.is_equal_approx(Vector2(500.0, 500.0)), "The first puddle must be left behind at the start of the travelled trail.")
+	breeder._record_reproduction_trail(Vector2(580.0, 500.0), Vector2(660.0, 500.0))
 	puddles = get_nodes_in_group(&"tutorial_slime_puddle")
 	_expect(puddles.size() == 2, "Each additional two body diameters travelled must leave one more puddle.")
 	if not puddles.is_empty():
