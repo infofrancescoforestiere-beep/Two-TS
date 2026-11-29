@@ -59,18 +59,18 @@ Comportamento presente:
 - riduzione progressiva della scala del giocatore durante una cattura non interrotta;
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
 - completamento dell'inglobamento e segnale di Game Over emesso una sola volta;
-- l'originale lascia una pozza ogni due diametri di percorso effettivamente percorso, lasciando un intervallo vuoto equivalente a un diametro;
+- l'originale lascia una pozza ogni due diametri di percorso effettivamente percorso, lasciando un intervallo vuoto equivalente a un diametro; il punto di deposito segue la traiettoria realmente percorsa anche in curva e in inversione;
 - ogni pozza resta inizialmente quasi immobile, poi pulsa e si gonfia nell'ultima fase dell'incubazione;
 - dopo un tempo casuale configurabile fra 3 e 5 secondi, ogni pozza genera automaticamente un solo Slime;
 - gli Slime nati dalle pozze hanno la riproduzione disattivata.
 
-La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica la fuga prima della scadenza, la ricattura e il Game Over quando il giocatore continua a spingere contro un ostacolo senza riuscire a liberarsi. Il Game Over da inglobamento non sottrae cuori né chiama il danno standard. Per la riproduzione, verifica la distanza di deposizione, la schiusa singola manuale e la schiusa automatica con durata ridotta in ambiente di test, controllando che il discendente non possa riprodursi.
+La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica la fuga prima della scadenza, la ricattura e il Game Over quando il giocatore continua a spingere contro un ostacolo senza riuscire a liberarsi. Il Game Over da inglobamento non sottrae cuori né chiama il danno standard. Per la riproduzione, verifica la distanza di deposizione su linea retta, curva a 90 gradi e inversione di direzione, la schiusa singola manuale e la schiusa automatica con durata ridotta in ambiente di test, controllando che il discendente non possa riprodursi.
 
 I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo. Il tempo di incubazione predefinito è compreso fra 3 e 5 secondi; la pozza inizia a pulsare visibilmente nell'ultima parte dell'attesa.
 
 ## Limiti ancora aperti
 
-- Il tracciamento del percorso è ancora da verificare con curve strette, inversioni di direzione e ostacoli; il test attuale copre un percorso rettilineo.
+- Il test della scia copre segmenti rettilinei, una curva a 90 gradi e un'inversione. Resta da verificare il posizionamento rispetto a ostacoli reali e collisioni del livello.
 - La grafica è un segnaposto procedurale, non l'artwork definitivo.
 - Collisioni con muri e integrazione nella scena reale del tutorial non sono ancora collaudate.
 - Il segnale di Game Over deve ancora essere collegato al flusso di fine tutorial di TWO.
