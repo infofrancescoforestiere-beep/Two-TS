@@ -153,6 +153,21 @@ func _run() -> void:
 		if spawned_slime != null:
 			_expect(not bool(spawned_slime.get("reproduction_enabled")), "Slimes born from puddles must not reproduce.")
 
+	# Automatic hatching uses a short test-only incubation; production defaults remain 3–5 seconds.
+	var automatic_puddle = PuddleScene.instantiate()
+	automatic_puddle.incubation_min_seconds = 0.1
+	automatic_puddle.incubation_max_seconds = 0.1
+	world.add_child(automatic_puddle)
+	var automatic_hatch := [null]
+	automatic_puddle.slime_hatched.connect(func(spawned: Node2D) -> void: automatic_hatch[0] = spawned)
+	_expect(is_equal_approx(automatic_puddle.incubation_duration, 0.1), "The puddle must honor its configured incubation duration.")
+	await create_timer(0.25).timeout
+	await process_frame
+	_expect(automatic_hatch[0] != null, "A puddle must hatch automatically when its incubation finishes.")
+	if automatic_hatch[0] != null:
+		_expect(not bool(automatic_hatch[0].get("reproduction_enabled")), "Automatically hatched Slimes must not reproduce.")
+	_expect(not is_instance_valid(automatic_puddle), "An automatically hatched puddle must disappear after producing its Slime.")
+
 	world.free()
 	if failures.is_empty():
 		print("TWO-TS TESTS: PASS")
