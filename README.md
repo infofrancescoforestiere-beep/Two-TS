@@ -4,7 +4,7 @@ Laboratorio autonomo per progettare, sviluppare e collaudare lo Slime che compar
 
 ## Comportamento previsto
 
-Questo Slime è il predatore del tutorial. **La riproduzione asessuata incontrollata tramite pozze riproduttive è una peculiarità esclusiva di questo incontro/tutorial** e non va generalizzata agli altri Slime. Il prototipo TS attuale si concentra sull'inseguimento, la cattura e l'inglobamento; il sistema delle pozze riproduttive e della generazione dei discendenti resta da implementare e collaudare separatamente.
+Questo Slime è il predatore del tutorial. **La riproduzione asessuata incontrollata tramite pozze riproduttive è una peculiarità esclusiva di questo incontro/tutorial** e non va generalizzata agli altri Slime. Il prototipo TS attuale si concentra sull'inseguimento, la cattura e l'inglobamento; il sistema delle pozze riproduttive è in fase di prototipazione e collaudo separato.
 
 Il suo comportamento da realizzare e verificare comprende:
 
@@ -57,13 +57,18 @@ Comportamento presente:
 - ripristino della scala e ritorno all'inseguimento se il giocatore si libera;
 - riduzione progressiva della scala del giocatore durante una cattura non interrotta;
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
-- completamento dell'inglobamento e segnale di Game Over emesso una sola volta.
+- completamento dell'inglobamento e segnale di Game Over emesso una sola volta;
+- l'originale lascia una pozza ogni due diametri di percorso effettivamente percorso, lasciando un intervallo vuoto equivalente a un diametro;
+- ogni pozza può generare un solo Slime; gli Slime nati dalle pozze hanno la riproduzione disattivata.
 
 La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica la fuga prima della scadenza, la ricattura e il Game Over quando il giocatore continua a spingere contro un ostacolo senza riuscire a liberarsi. Il Game Over da inglobamento non sottrae cuori né chiama il danno standard. Il test copre la collisione diretta, non il pathfinding attorno agli ostacoli.
 
 I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo.
 
 ## Limiti ancora aperti
+
+- Il tempo e l'animazione fra comparsa della pozza e nascita del nuovo Slime non sono ancora definiti: il prototipo espone il singolo evento di schiusa, senza imporre una durata arbitraria.
+- Il tracciamento del percorso è ancora da verificare con curve strette e ostacoli; il test attuale copre un percorso rettilineo.
 
 - La grafica è un segnaposto procedurale, non l'artwork definitivo.
 - Collisioni con muri e integrazione nella scena reale del tutorial non sono ancora collaudate.

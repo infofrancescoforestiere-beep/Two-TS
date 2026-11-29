@@ -13,6 +13,9 @@ enum State {
 }
 
 @export var target_group: StringName = &"playable_character"
+@export var reproduction_enabled: bool = false
+@export var reproduction_puddle_scene: PackedScene
+@export_range(1.0, 4.0, 0.1) var reproduction_spacing_diameters: float = 2.0
 @export_range(1.0, 2000.0, 1.0) var detection_radius: float = 300.0
 @export_range(1.0, 500.0, 1.0) var movement_speed: float = 90.0
 @export_range(1.0, 200.0, 1.0) var contact_radius: float = 40.0
@@ -29,6 +32,7 @@ var _initial_target_scale: Vector2 = Vector2.ONE
 var _engulf_start_offset: Vector2 = Vector2.ZERO
 var _game_over_emitted: bool = false
 var _visual_time: float = 0.0
+var _trail_distance_since_puddle: float = 0.0
 
 func _ready() -> void:
 	# Draw the engulfing mass in front of the player so it visibly closes around them.
@@ -67,9 +71,48 @@ func _find_target() -> Node2D:
 	return null
 
 func _chase_target() -> void:
+	var previous_position := global_position
 	var offset := target.global_position - global_position
 	velocity = offset.normalized() * movement_speed
 	move_and_slide()
+	_record_reproduction_trail(previous_position, global_position)
+
+func _record_reproduction_trail(previous_position: Vector2, current_position: Vector2) -> void:
+	if not reproduction_enabled or reproduction_puddle_scene == null:
+		return
+
+	var movement := current_position - previous_position
+	var segment_length := movement.length()
+	if segment_length <= 0.001:
+		return
+
+	var direction := movement / segment_length
+	var spacing := _get_body_diameter() * reproduction_spacing_diameters
+	var remaining := segment_length
+	var segment_start := previous_position
+
+	while _trail_distance_since_puddle + remaining >= spacing:
+		var distance_to_deposit := spacing - _trail_distance_since_puddle
+		var deposit_path_position := segment_start + direction * distance_to_deposit
+		# Leave one full empty footprint between the Slime and the next puddle.
+		var puddle_position := deposit_path_position - direction * spacing
+		var puddle := reproduction_puddle_scene.instantiate() as Node2D
+		get_parent().add_child(puddle)
+		puddle.global_position = puddle_position
+		remaining -= distance_to_deposit
+		segment_start = deposit_path_position
+		_trail_distance_since_puddle = 0.0
+
+	_trail_distance_since_puddle += remaining
+
+func _get_body_diameter() -> float:
+	var collision_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collision_shape != null and collision_shape.shape is CircleShape2D:
+		return (collision_shape.shape as CircleShape2D).radius * 2.0
+	if collision_shape != null and collision_shape.shape is RectangleShape2D:
+		var rectangle := collision_shape.shape as RectangleShape2D
+		return maxf(rectangle.size.x, rectangle.size.y)
+	return 40.0
 
 func _begin_engulfing() -> void:
 	velocity = Vector2.ZERO

@@ -2,6 +2,7 @@ extends SceneTree
 
 const SlimeScene = preload("res://scenes/tutorial_slime.tscn")
 const SlimeScript = preload("res://scripts/tutorial_slime.gd")
+const PuddleScene = preload("res://scenes/tutorial_slime_puddle.tscn")
 
 class MockPlayer extends CharacterBody2D:
 	var hearts: int = 3
@@ -27,6 +28,7 @@ func _run() -> void:
 	root.add_child(world)
 
 	var slime = SlimeScene.instantiate()
+	slime.reproduction_enabled = false
 	slime.detection_radius = 100.0
 	slime.movement_speed = 240.0
 	slime.engulf_duration = 0.5
@@ -125,6 +127,31 @@ func _run() -> void:
 	_expect(not progress_values.is_empty() and progress_values.back() >= 1.0, "Engulf progress must reach 100 percent.")
 	_expect(player.scale.x < 0.2 and player.scale.y < 0.2, "Player must visibly shrink during engulfing.")
 	_expect(player.hearts == 3 and player.damage_calls == 0, "Tutorial engulfing must trigger Game Over without applying standard heart damage.")
+
+	# Only the original tutorial Slime leaves a puddle every two body diameters.
+	var breeder = SlimeScene.instantiate()
+	breeder.reproduction_enabled = true
+	breeder.reproduction_puddle_scene = PuddleScene
+	breeder.global_position = Vector2(500.0, 500.0)
+	world.add_child(breeder)
+	breeder._record_reproduction_trail(Vector2(500.0, 500.0), Vector2(579.0, 500.0))
+	_expect(get_nodes_in_group(&"tutorial_slime_puddle").is_empty(), "No puddle may appear before the full empty-plus-puddle spacing has been travelled.")
+	breeder._record_reproduction_trail(Vector2(579.0, 500.0), Vector2(580.0, 500.0))
+	var puddles := get_nodes_in_group(&"tutorial_slime_puddle")
+	_expect(puddles.size() == 1, "The original Slime must leave its first puddle after travelling two body diameters.")
+	if puddles.size() == 1:
+		_expect((puddles[0] as Node2D).global_position.is_equal_approx(Vector2(500.0, 500.0)), "The first puddle must be left behind at the start of the travelled trail.")
+	breeder._record_reproduction_trail(Vector2(580.0, 500.0), Vector2(660.0, 500.0))
+	puddles = get_nodes_in_group(&"tutorial_slime_puddle")
+	_expect(puddles.size() == 2, "Each additional two body diameters travelled must leave one more puddle.")
+	if not puddles.is_empty():
+		var first_puddle = puddles[0]
+		var spawned_slime = first_puddle.call("hatch") as Node2D
+		var duplicate_spawn = first_puddle.call("hatch")
+		_expect(spawned_slime != null, "A puddle must generate one Slime.")
+		_expect(duplicate_spawn == null, "A puddle must never generate more than one Slime.")
+		if spawned_slime != null:
+			_expect(not bool(spawned_slime.get("reproduction_enabled")), "Slimes born from puddles must not reproduce.")
 
 	world.free()
 	if failures.is_empty():
