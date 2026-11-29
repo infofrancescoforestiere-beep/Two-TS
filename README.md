@@ -4,7 +4,7 @@ Laboratorio autonomo per progettare, sviluppare e collaudare lo Slime che compar
 
 ## Comportamento previsto
 
-Questo Slime è il predatore del tutorial. **La riproduzione asessuata incontrollata tramite pozze riproduttive è una peculiarità esclusiva di questo incontro/tutorial** e non va generalizzata agli altri Slime. Il prototipo TS attuale si concentra sull'inseguimento, la cattura e l'inglobamento; il sistema delle pozze riproduttive è in fase di prototipazione e collaudo separato.
+Questo Slime è il predatore del tutorial. **La riproduzione asessuata incontrollata tramite pozze riproduttive è una peculiarità esclusiva di questo incontro/tutorial** e non va generalizzata agli altri Slime. Il prototipo TS attuale si concentra sull'inseguimento, la cattura e l'inglobamento; il sistema delle pozze riproduttive è stato prototipato e superato il primo collaudo automatico; restano da verificare i percorsi curvi e il tempo di schiusa.
 
 Il suo comportamento da realizzare e verificare comprende:
 
@@ -45,7 +45,7 @@ La caduta dal soffitto e la sequenza cinematografica del ritorno nell'ultimo pia
 
 ## Stato attuale
 
-Il prototipo e la meccanica di fuga hanno superato la validazione automatica su Godot 4.4.1. La suite include una regressione che verifica sia la fuga riuscita prima della scadenza, sia il fatto che spingere contro un ostacolo non sospenda il timer.
+Il prototipo, la meccanica di fuga e il primo sistema di pozze riproduttive hanno superato la validazione automatica su Godot 4.4.1. La riproduzione è stata integrata con la PR #4. La suite include una regressione che verifica sia la fuga riuscita prima della scadenza, sia il fatto che spingere contro un ostacolo non sospenda il timer.
 
 Comportamento presente:
 
