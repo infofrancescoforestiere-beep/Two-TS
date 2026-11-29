@@ -4,7 +4,7 @@ Laboratorio autonomo per progettare, sviluppare e collaudare lo Slime che compar
 
 ## Comportamento previsto
 
-Questo Slime è il predatore del tutorial. **La riproduzione asessuata incontrollata tramite pozze riproduttive è una peculiarità esclusiva di questo incontro/tutorial** e non va generalizzata agli altri Slime. Il prototipo TS attuale si concentra sull'inseguimento, la cattura e l'inglobamento; il sistema delle pozze riproduttive è stato prototipato e superato il primo collaudo automatico; restano da verificare i percorsi curvi e il tempo di schiusa.
+Questo Slime è il predatore del tutorial. **La riproduzione asessuata incontrollata tramite pozze riproduttive è una peculiarità esclusiva di questo incontro/tutorial** e non va generalizzata agli altri Slime. Il prototipo TS copre inseguimento, cattura, inglobamento, fuga e il primo ciclo di riproduzione tramite pozze.
 
 Il suo comportamento da realizzare e verificare comprende:
 
@@ -14,6 +14,7 @@ Il suo comportamento da realizzare e verificare comprende:
 4. Contatto e avvio dell'inglobamento.
 5. Inglobamento progressivo, chiaramente leggibile dal giocatore.
 6. Completamento dell'inglobamento e **Game Over del tutorial**.
+7. Deposizione di pozze durante l'inseguimento e nascita automatica di Slime discendenti.
 
 La minaccia deve comunicare urgenza: il giocatore deve capire che deve fuggire. Non è semplicemente un nemico da sconfiggere svuotandogli una barra della salute.
 
@@ -45,7 +46,7 @@ La caduta dal soffitto e la sequenza cinematografica del ritorno nell'ultimo pia
 
 ## Stato attuale
 
-Il prototipo, la meccanica di fuga e il primo sistema di pozze riproduttive hanno superato la validazione automatica su Godot 4.4.1. La riproduzione è stata integrata con la PR #4. La suite include una regressione che verifica sia la fuga riuscita prima della scadenza, sia il fatto che spingere contro un ostacolo non sospenda il timer.
+Il prototipo, la meccanica di fuga e il sistema di pozze riproduttive hanno superato la validazione automatica su Godot 4.4.1. La riproduzione è integrata in `main` tramite la PR #4. È ora implementata anche la schiusa automatica, con durata casuale configurabile fra 3 e 5 secondi.
 
 Comportamento presente:
 
@@ -59,17 +60,17 @@ Comportamento presente:
 - corpo gelatinoso procedurale con oscillazione, occhi e riflesso, senza sprite esterni;
 - completamento dell'inglobamento e segnale di Game Over emesso una sola volta;
 - l'originale lascia una pozza ogni due diametri di percorso effettivamente percorso, lasciando un intervallo vuoto equivalente a un diametro;
-- ogni pozza può generare un solo Slime; gli Slime nati dalle pozze hanno la riproduzione disattivata.
+- ogni pozza resta inizialmente quasi immobile, poi pulsa e si gonfia nell'ultima fase dell'incubazione;
+- dopo un tempo casuale configurabile fra 3 e 5 secondi, ogni pozza genera automaticamente un solo Slime;
+- gli Slime nati dalle pozze hanno la riproduzione disattivata.
 
-La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica la fuga prima della scadenza, la ricattura e il Game Over quando il giocatore continua a spingere contro un ostacolo senza riuscire a liberarsi. Il Game Over da inglobamento non sottrae cuori né chiama il danno standard. Il test copre la collisione diretta, non il pathfinding attorno agli ostacoli.
+La suite headless verifica anche che una parete solida blocchi l'inseguimento e che, rimossa la parete, lo Slime raggiunga il collider del giocatore. Verifica la fuga prima della scadenza, la ricattura e il Game Over quando il giocatore continua a spingere contro un ostacolo senza riuscire a liberarsi. Il Game Over da inglobamento non sottrae cuori né chiama il danno standard. Per la riproduzione, verifica la distanza di deposizione, la schiusa singola manuale e la schiusa automatica con durata ridotta in ambiente di test, controllando che il discendente non possa riprodursi.
 
-I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo.
+I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo. Il tempo di incubazione predefinito è compreso fra 3 e 5 secondi; la pozza inizia a pulsare visibilmente nell'ultima parte dell'attesa.
 
 ## Limiti ancora aperti
 
-- Il tempo e l'animazione fra comparsa della pozza e nascita del nuovo Slime non sono ancora definiti: il prototipo espone il singolo evento di schiusa, senza imporre una durata arbitraria.
-- Il tracciamento del percorso è ancora da verificare con curve strette e ostacoli; il test attuale copre un percorso rettilineo.
-
+- Il tracciamento del percorso è ancora da verificare con curve strette, inversioni di direzione e ostacoli; il test attuale copre un percorso rettilineo.
 - La grafica è un segnaposto procedurale, non l'artwork definitivo.
 - Collisioni con muri e integrazione nella scena reale del tutorial non sono ancora collaudate.
 - Il segnale di Game Over deve ancora essere collegato al flusso di fine tutorial di TWO.
