@@ -85,7 +85,7 @@ func _find_target() -> Node2D:
 func _chase_target(delta: float) -> void:
 	_repath_elapsed += delta
 	var target_moved := _last_path_target_position == Vector2.INF or target.global_position.distance_to(_last_path_target_position) >= pathfinding_cell_size * 0.75
-	if _path_points.is_empty() or _repath_elapsed >= pathfinding_repath_interval or target_moved:
+	if _repath_elapsed >= pathfinding_repath_interval or target_moved:
 		_rebuild_path()
 
 	var previous_position := global_position
