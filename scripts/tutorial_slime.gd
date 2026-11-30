@@ -140,7 +140,7 @@ func _rebuild_path() -> void:
 	for y in range(grid_height):
 		for x in range(grid_width):
 			var cell_id := Vector2i(x, y)
-			var world_point := _astar.get_point_position(cell_id)
+			var world_point := _astar.map_to_local(cell_id)
 			var query := PhysicsShapeQueryParameters2D.new()
 			query.shape = probe_shape
 			query.transform = Transform2D(0.0, world_point)
