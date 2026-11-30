@@ -181,6 +181,47 @@ func _run() -> void:
 		_expect(not bool(automatic_hatch[0].get("reproduction_enabled")), "Automatically hatched Slimes must not reproduce.")
 	_expect(not is_instance_valid(automatic_puddle), "An automatically hatched puddle must disappear after producing its Slime.")
 
+	# A* pathfinding must route around a finite wall instead of repeatedly pushing into it.
+	var path_slime = SlimeScene.instantiate()
+	path_slime.reproduction_enabled = false
+	path_slime.target_group = &"pathfinding_test_target"
+	path_slime.detection_radius = 500.0
+	path_slime.movement_speed = 180.0
+	path_slime.pathfinding_repath_interval = 0.2
+	path_slime.position = Vector2(-180.0, 0.0)
+	world.add_child(path_slime)
+
+	var path_player := MockPlayer.new()
+	path_player.collision_layer = 1
+	path_player.collision_mask = 0
+	path_player.add_to_group(&"pathfinding_test_target")
+	path_player.position = Vector2(180.0, 0.0)
+	var path_player_collision := CollisionShape2D.new()
+	var path_player_shape := CircleShape2D.new()
+	path_player_shape.radius = 15.0
+	path_player_collision.shape = path_player_shape
+	path_player.add_child(path_player_collision)
+	world.add_child(path_player)
+
+	var path_wall := StaticBody2D.new()
+	path_wall.collision_layer = 1
+	path_wall.position = Vector2(0.0, 0.0)
+	var path_wall_collision := CollisionShape2D.new()
+	var path_wall_shape := RectangleShape2D.new()
+	path_wall_shape.size = Vector2(24.0, 120.0)
+	path_wall_collision.shape = path_wall_shape
+	path_wall.add_child(path_wall_collision)
+	world.add_child(path_wall)
+
+	var maximum_detour_y := 0.0
+	for _frame in range(300):
+		await physics_frame
+		maximum_detour_y = maxf(maximum_detour_y, absf(path_slime.global_position.y))
+		if path_slime.state == SlimeScript.State.ENGULFING:
+			break
+	_expect(maximum_detour_y >= 70.0, "A* pathfinding must steer the Slime around the end of the wall.")
+	_expect(path_slime.state == SlimeScript.State.ENGULFING, "The Slime must reach the player after navigating around the wall.")
+
 	world.free()
 	if failures.is_empty():
 		print("TWO-TS TESTS: PASS")
