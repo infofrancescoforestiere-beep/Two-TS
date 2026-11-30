@@ -18,6 +18,11 @@ enum State {
 @export_range(1.0, 4.0, 0.1) var reproduction_spacing_diameters: float = 2.0
 @export_range(1.0, 2000.0, 1.0) var detection_radius: float = 300.0
 @export_range(1.0, 500.0, 1.0) var movement_speed: float = 90.0
+@export_range(12.0, 64.0, 1.0) var pathfinding_cell_size: float = 24.0
+@export_range(0.0, 24.0, 1.0) var pathfinding_clearance: float = 4.0
+@export_range(0.1, 2.0, 0.05) var pathfinding_repath_interval: float = 0.35
+@export_range(2, 16, 1) var pathfinding_margin_cells: int = 6
+@export_range(16, 128, 1) var pathfinding_max_grid_dimension: int = 96
 @export_range(1.0, 200.0, 1.0) var contact_radius: float = 40.0
 @export_range(0.1, 30.0, 0.1) var engulf_duration: float = 3.0
 @export_range(1.0, 300.0, 1.0) var escape_distance: float = 64.0
@@ -35,6 +40,11 @@ var _visual_time: float = 0.0
 var _trail_distance_since_puddle: float = 0.0
 var _trail_start_position: Vector2 = Vector2.ZERO
 var _trail_start_initialized: bool = false
+var _astar: AStarGrid2D
+var _path_points: PackedVector2Array = PackedVector2Array()
+var _path_index: int = 0
+var _repath_elapsed: float = 0.0
+var _last_path_target_position: Vector2 = Vector2.INF
 
 func _ready() -> void:
 	# Draw the engulfing mass in front of the player so it visibly closes around them.
@@ -60,7 +70,7 @@ func _physics_process(delta: float) -> void:
 			if global_position.distance_to(target.global_position) <= detection_radius:
 				_change_state(State.CHASING)
 		State.CHASING:
-			_chase_target()
+			_chase_target(delta)
 			if global_position.distance_to(target.global_position) <= contact_radius:
 				_begin_engulfing()
 		State.ENGULFING:
@@ -72,12 +82,124 @@ func _find_target() -> Node2D:
 			return candidate as Node2D
 	return null
 
-func _chase_target() -> void:
+func _chase_target(delta: float) -> void:
+	_repath_elapsed += delta
+	var target_moved := _last_path_target_position == Vector2.INF or target.global_position.distance_to(_last_path_target_position) >= pathfinding_cell_size * 0.75
+	if _path_points.is_empty() or _repath_elapsed >= pathfinding_repath_interval or target_moved:
+		_rebuild_path()
+
 	var previous_position := global_position
-	var offset := target.global_position - global_position
-	velocity = offset.normalized() * movement_speed
+	var destination := target.global_position
+	if not _path_points.is_empty():
+		while _path_index < _path_points.size() - 1 and global_position.distance_to(_path_points[_path_index]) <= maxf(8.0, pathfinding_cell_size * 0.35):
+			_path_index += 1
+		if _path_index < _path_points.size():
+			destination = _path_points[_path_index]
+
+	var direction := destination - global_position
+	if direction.length_squared() <= 1.0:
+		velocity = Vector2.ZERO
+	else:
+		velocity = direction.normalized() * movement_speed
 	move_and_slide()
 	_record_reproduction_trail(previous_position, global_position)
+
+func _rebuild_path() -> void:
+	_repath_elapsed = 0.0
+	_last_path_target_position = target.global_position
+	_path_points = PackedVector2Array()
+	_path_index = 0
+
+	var cell_size := maxf(pathfinding_cell_size, 12.0)
+	var margin := cell_size * float(pathfinding_margin_cells)
+	var start_position := global_position
+	var end_position := target.global_position
+	var bounds_min := Vector2(minf(start_position.x, end_position.x), minf(start_position.y, end_position.y)) - Vector2.ONE * margin
+	var bounds_max := Vector2(maxf(start_position.x, end_position.x), maxf(start_position.y, end_position.y)) + Vector2.ONE * margin
+	var grid_width := ceili((bounds_max.x - bounds_min.x) / cell_size) + 1
+	var grid_height := ceili((bounds_max.y - bounds_min.y) / cell_size) + 1
+	if grid_width > pathfinding_max_grid_dimension or grid_height > pathfinding_max_grid_dimension:
+		return
+
+	_astar = AStarGrid2D.new()
+	_astar.region = Rect2i(0, 0, grid_width, grid_height)
+	_astar.cell_size = Vector2.ONE * cell_size
+	_astar.offset = bounds_min
+	_astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.update()
+
+	var space := get_world_2d().direct_space_state
+	var probe_shape := CircleShape2D.new()
+	probe_shape.radius = _get_body_radius() + pathfinding_clearance
+	var excluded_rids: Array[RID] = [get_rid()]
+	if is_instance_valid(target) and target is CollisionObject2D:
+		excluded_rids.append((target as CollisionObject2D).get_rid())
+
+	for y in range(grid_height):
+		for x in range(grid_width):
+			var cell_id := Vector2i(x, y)
+			var world_point := _astar.get_point_position(cell_id)
+			var query := PhysicsShapeQueryParameters2D.new()
+			query.shape = probe_shape
+			query.transform = Transform2D(0.0, world_point)
+			query.collision_mask = collision_mask
+			query.exclude = excluded_rids
+			query.collide_with_bodies = true
+			query.collide_with_areas = false
+			if not space.intersect_shape(query, 1).is_empty():
+				_astar.set_point_solid(cell_id, true)
+
+	var start_id := _world_to_path_cell(start_position, bounds_min, cell_size)
+	var goal_id := _world_to_path_cell(end_position, bounds_min, cell_size)
+	if not _astar.is_in_boundsv(start_id) or not _astar.is_in_boundsv(goal_id):
+		return
+	_astar.set_point_solid(start_id, false)
+	var walkable_goal := _find_nearest_walkable_goal(goal_id)
+	if walkable_goal == Vector2i(-1, -1):
+		return
+	var path_ids := _astar.get_id_path(start_id, walkable_goal)
+	if path_ids.is_empty():
+		return
+	for point_id in path_ids:
+		_path_points.append(_astar.get_point_position(point_id))
+
+func _find_nearest_walkable_goal(goal_id: Vector2i) -> Vector2i:
+	if not _astar.is_point_solid(goal_id):
+		return goal_id
+	var best_cell := Vector2i(-1, -1)
+	var best_distance := INF
+	for radius in range(1, 5):
+		for y in range(-radius, radius + 1):
+			for x in range(-radius, radius + 1):
+				if maxi(absi(x), absi(y)) != radius:
+					continue
+				var candidate := goal_id + Vector2i(x, y)
+				if not _astar.is_in_boundsv(candidate) or _astar.is_point_solid(candidate):
+					continue
+				var distance := Vector2(candidate - goal_id).length_squared()
+				if distance < best_distance:
+					best_distance = distance
+					best_cell = candidate
+		if best_cell != Vector2i(-1, -1):
+			return best_cell
+	return best_cell
+
+func _world_to_path_cell(world_position: Vector2, bounds_min: Vector2, cell_size: float) -> Vector2i:
+	return Vector2i(
+		floori((world_position.x - bounds_min.x) / cell_size),
+		floori((world_position.y - bounds_min.y) / cell_size)
+	)
+
+func _get_body_radius() -> float:
+	var collision_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collision_shape != null and collision_shape.shape is CircleShape2D:
+		return (collision_shape.shape as CircleShape2D).radius
+	if collision_shape != null and collision_shape.shape is RectangleShape2D:
+		var rectangle := collision_shape.shape as RectangleShape2D
+		return maxf(rectangle.size.x, rectangle.size.y) * 0.5
+	return 20.0
 
 func _record_reproduction_trail(previous_position: Vector2, current_position: Vector2) -> void:
 	if not reproduction_enabled or reproduction_puddle_scene == null:
