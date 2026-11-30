@@ -159,11 +159,7 @@ func _rebuild_path() -> void:
 	var walkable_goal := _find_nearest_walkable_goal(goal_id)
 	if walkable_goal == Vector2i(-1, -1):
 		return
-	var path_ids := _astar.get_id_path(start_id, walkable_goal)
-	if path_ids.is_empty():
-		return
-	for point_id in path_ids:
-		_path_points.append(_astar.get_point_position(point_id))
+	_path_points = _astar.get_point_path(start_id, walkable_goal)
 
 func _find_nearest_walkable_goal(goal_id: Vector2i) -> Vector2i:
 	if not _astar.is_point_solid(goal_id):
