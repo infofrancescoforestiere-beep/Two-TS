@@ -87,14 +87,14 @@ func _chase_target(delta: float) -> void:
 	var target_moved := _last_path_target_position == Vector2.INF or target.global_position.distance_to(_last_path_target_position) >= pathfinding_cell_size * 0.75
 	if _repath_elapsed >= pathfinding_repath_interval or target_moved:
 		_rebuild_path()
+	if _path_points.is_empty():
+		velocity = Vector2.ZERO
+		return
 
 	var previous_position := global_position
-	var destination := target.global_position
-	if not _path_points.is_empty():
-		while _path_index < _path_points.size() - 1 and global_position.distance_to(_path_points[_path_index]) <= maxf(8.0, pathfinding_cell_size * 0.35):
-			_path_index += 1
-		if _path_index < _path_points.size():
-			destination = _path_points[_path_index]
+	while _path_index < _path_points.size() - 1 and global_position.distance_to(_path_points[_path_index]) <= maxf(8.0, pathfinding_cell_size * 0.35):
+		_path_index += 1
+	var destination := _path_points[_path_index]
 
 	var direction := destination - global_position
 	if direction.length_squared() <= 1.0:
