@@ -245,6 +245,7 @@ func _build_inventory_tab() -> void:
 	split_amount.max_value = 4
 	split_amount.value = 2
 	split_amount.step = 1
+	split_amount.value_changed.connect(_on_split_amount_changed)
 	split_minus_button = _add_button(actions, "−", _on_split_amount_decrement)
 	split_minus_button.custom_minimum_size = Vector2(54, 54)
 	split_amount.custom_minimum_size = Vector2(100, 54)
@@ -463,10 +464,26 @@ func _on_select_item(item: InventoryItem, source_button: Button) -> void:
 
 func _on_split_amount_decrement() -> void:
 	split_amount.value = max(split_amount.min_value, split_amount.value - 1)
+	_refresh_split_controls()
 
 
 func _on_split_amount_increment() -> void:
 	split_amount.value = min(split_amount.max_value, split_amount.value + 1)
+	_refresh_split_controls()
+
+
+func _on_split_amount_changed(_value: float) -> void:
+	_refresh_split_controls()
+
+
+func _refresh_split_controls() -> void:
+	if not is_instance_valid(selected_item):
+		split_minus_button.disabled = true
+		split_plus_button.disabled = true
+		return
+	var stack_size := selected_item.get_stack_size()
+	split_minus_button.disabled = stack_size < 2 or split_amount.value <= split_amount.min_value
+	split_plus_button.disabled = stack_size < 2 or split_amount.value >= split_amount.max_value
 
 
 func _on_split_selected() -> void:
@@ -633,8 +650,7 @@ func _refresh_details() -> void:
 	split_amount.max_value = max(1, stack_size - 1)
 	split_amount.value = min(int(split_amount.value), int(split_amount.max_value))
 	split_amount.editable = stack_size > 1
-	split_minus_button.disabled = stack_size < 2 or split_amount.value <= split_amount.min_value
-	split_plus_button.disabled = stack_size < 2 or split_amount.value >= split_amount.max_value
+	_refresh_split_controls()
 	split_button.disabled = stack_size < 2
 	equip_button.disabled = not _can_equip_weapon(selected_item)
 
