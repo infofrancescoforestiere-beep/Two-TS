@@ -56,7 +56,7 @@ func _build_interface() -> void:
 	home_panel.add_child(home_title)
 
 	var home_hint := Label.new()
-	home_hint.text = "Menu inventario di prova. Premi Esc / Indietro per alternare la schermata, oppure usa il pulsante."
+	home_hint.text = "Menu inventario di prova. Premi il pulsante per aprirlo; Esc / Indietro lo chiude quando è aperto."
 	home_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	home_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	home_panel.add_child(home_hint)
@@ -164,11 +164,8 @@ func _close_inventory_menu() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if menu_root.visible:
-			_close_inventory_menu()
-		else:
-			_open_inventory_menu()
+	if event.is_action_pressed("ui_cancel") and menu_root.visible:
+		_close_inventory_menu()
 		get_viewport().set_input_as_handled()
 
 
@@ -245,6 +242,7 @@ func _build_inventory_tab() -> void:
 	split_amount.max_value = 4
 	split_amount.value = 2
 	split_amount.step = 1
+	split_amount.prefix = "Qtà "
 	split_amount.value_changed.connect(_on_split_amount_changed)
 	split_minus_button = _add_button(actions, "−", _on_split_amount_decrement)
 	split_minus_button.custom_minimum_size = Vector2(54, 54)
