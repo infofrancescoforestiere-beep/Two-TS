@@ -37,6 +37,7 @@ func configure(inventory_ref: Inventory, weapon_slot_ref: ItemSlot) -> void:
 
 
 func open_menu() -> void:
+	refresh_view()
 	show()
 	tabs.current_tab = 0
 	_refresh_tab_navigation()
