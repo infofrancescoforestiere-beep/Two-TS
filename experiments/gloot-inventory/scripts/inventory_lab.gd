@@ -11,11 +11,14 @@ var home_screen: CenterContainer
 var home_open_button: Button
 var close_button: Button
 var tabs: TabContainer
+var tab_nav_buttons: Array[Button] = []
 var inventory_list: VBoxContainer
 var details_title: Label
 var details_description: Label
 var details_quantity: Label
 var split_button: Button
+var split_minus_button: Button
+var split_plus_button: Button
 var equip_button: Button
 var equipment_label: Label
 var status_view: Label
@@ -97,7 +100,19 @@ func _build_interface() -> void:
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(help)
 
+	var navigation := HBoxContainer.new()
+	navigation.add_theme_constant_override("separation", 6)
+	column.add_child(navigation)
+	var navigation_labels := ["Zaino", "Equipaggiamento", "Raccolta", "Salvataggio"]
+	for index in range(navigation_labels.size()):
+		var nav_button := _add_button(navigation, navigation_labels[index], Callable(self, "_switch_tab").bind(index))
+		nav_button.custom_minimum_size = Vector2(0, 54)
+		nav_button.toggle_mode = true
+		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab_nav_buttons.append(nav_button)
+
 	tabs = TabContainer.new()
+	tabs.tabs_visible = false
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(tabs)
@@ -114,8 +129,25 @@ func _build_interface() -> void:
 	column.add_child(status_view)
 
 	tabs.current_tab = 0
+	tabs.tab_changed.connect(_on_tab_changed)
+	_refresh_tab_navigation()
 	menu_root.hide()
 	home_screen.show()
+	home_open_button.grab_focus()
+
+
+func _switch_tab(index: int) -> void:
+	tabs.current_tab = index
+	_refresh_tab_navigation()
+
+
+func _on_tab_changed(index: int) -> void:
+	_refresh_tab_navigation()
+
+
+func _refresh_tab_navigation() -> void:
+	for index in range(tab_nav_buttons.size()):
+		tab_nav_buttons[index].button_pressed = index == tabs.current_tab
 
 
 func _open_inventory_menu() -> void:
@@ -213,9 +245,13 @@ func _build_inventory_tab() -> void:
 	split_amount.max_value = 4
 	split_amount.value = 2
 	split_amount.step = 1
-	split_amount.custom_minimum_size = Vector2(120, 54)
+	split_minus_button = _add_button(actions, "−", _on_split_amount_decrement)
+	split_minus_button.custom_minimum_size = Vector2(54, 54)
+	split_amount.custom_minimum_size = Vector2(100, 54)
 	split_amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	actions.add_child(split_amount)
+	split_plus_button = _add_button(actions, "+", _on_split_amount_increment)
+	split_plus_button.custom_minimum_size = Vector2(54, 54)
 	split_button = _add_button(actions, "Dividi pila", _on_split_selected)
 	equip_button = _add_button(actions, "Equipaggia", _on_equip_selected)
 	split_button.disabled = true
@@ -425,6 +461,14 @@ func _on_select_item(item: InventoryItem, source_button: Button) -> void:
 	_refresh_details()
 
 
+func _on_split_amount_decrement() -> void:
+	split_amount.value = max(split_amount.min_value, split_amount.value - 1)
+
+
+func _on_split_amount_increment() -> void:
+	split_amount.value = min(split_amount.max_value, split_amount.value + 1)
+
+
 func _on_split_selected() -> void:
 	if selected_item == null or selected_item.get_stack_size() < 2:
 		_push_status("Seleziona una pila con almeno due oggetti.")
@@ -438,7 +482,7 @@ func _on_split_selected() -> void:
 		_push_status("Divisione della pila non riuscita.")
 	else:
 		selected_item = split
-		_push_status("Pila divisa: selezionata la nuova pila da 2.")
+		_push_status("Pila divisa: selezionata la nuova pila da %d." % amount)
 	_refresh_inventory()
 
 
@@ -578,6 +622,8 @@ func _refresh_details() -> void:
 		split_button.disabled = true
 		equip_button.disabled = true
 		split_amount.editable = false
+		split_minus_button.disabled = true
+		split_plus_button.disabled = true
 		return
 
 	details_title.text = selected_item.get_title()
@@ -587,6 +633,8 @@ func _refresh_details() -> void:
 	split_amount.max_value = max(1, stack_size - 1)
 	split_amount.value = min(int(split_amount.value), int(split_amount.max_value))
 	split_amount.editable = stack_size > 1
+	split_minus_button.disabled = stack_size < 2 or split_amount.value <= split_amount.min_value
+	split_plus_button.disabled = stack_size < 2 or split_amount.value >= split_amount.max_value
 	split_button.disabled = stack_size < 2
 	equip_button.disabled = not _can_equip_weapon(selected_item)
 
