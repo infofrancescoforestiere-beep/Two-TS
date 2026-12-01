@@ -21,6 +21,8 @@ var split_minus_button: Button
 var split_plus_button: Button
 var equip_button: Button
 var equipment_label: Label
+var equipment_description: Label
+var unequip_button: Button
 var status_view: Label
 var selected_item: InventoryItem
 var selected_item_button: Button
@@ -280,8 +282,13 @@ func _build_equipment_tab() -> void:
 	equipment_label.add_theme_font_size_override("font_size", 18)
 	page.add_child(equipment_label)
 
-	var unequip := _add_button(page, "Rimuovi arma e riportala nello zaino", _on_unequip_sword)
-	unequip.custom_minimum_size = Vector2(0, 64)
+	equipment_description = Label.new()
+	equipment_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(equipment_description)
+
+	unequip_button = _add_button(page, "Rimuovi arma e riportala nello zaino", _on_unequip_sword)
+	unequip_button.custom_minimum_size = Vector2(0, 64)
+	unequip_button.disabled = true
 
 
 func _build_pickup_tab() -> void:
@@ -702,7 +709,14 @@ func _refresh_equipment() -> void:
 	if equipment_label == null:
 		return
 	var equipped := weapon_slot.get_item()
-	equipment_label.text = "Slot arma: " + (equipped.get_title() if equipped != null else "(vuoto)")
+	if equipped == null:
+		equipment_label.text = "Slot arma: (vuoto)"
+		equipment_description.text = "Nessuna arma equipaggiata."
+		unequip_button.disabled = true
+		return
+	equipment_label.text = "Slot arma: " + equipped.get_title()
+	equipment_description.text = str(equipped.get_property("description", "Nessuna descrizione disponibile."))
+	unequip_button.disabled = false
 
 
 func _push_status(message: String) -> void:
