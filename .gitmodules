@@ -1,0 +1,6 @@
+[submodule "external/references/godot-roguelike-example"]
+	path = external/references/godot-roguelike-example
+	url = https://github.com/statico/godot-roguelike-example.git
+[submodule "external/references/expresso-inventory-system"]
+	path = external/references/expresso-inventory-system
+	url = https://github.com/expressobits/inventory-system.git
