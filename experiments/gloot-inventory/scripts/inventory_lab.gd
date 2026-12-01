@@ -6,17 +6,25 @@ const SAVE_PATH := "user://two_inventory_save.json"
 var protoset: JSON
 var inventory: Inventory
 var weapon_slot: ItemSlot
-var inventory_view: RichTextLabel
+var tabs: TabContainer
+var inventory_list: VBoxContainer
+var details_title: Label
+var details_description: Label
+var details_quantity: Label
+var split_button: Button
+var equip_button: Button
+var equipment_label: Label
 var status_view: Label
+var selected_item: InventoryItem
 var test_results: Array[String] = []
 
 
 func _ready() -> void:
-	_build_interface()
 	if not _load_protoset():
 		return
-	_run_regression_checks()
 	_create_live_inventory()
+	_build_interface()
+	_run_regression_checks()
 	_refresh_inventory()
 	if DisplayServer.get_name() == "headless":
 		call_deferred("_exit_after_headless_checks")
@@ -25,60 +33,207 @@ func _ready() -> void:
 func _build_interface() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 24)
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_bottom", 14)
 	add_child(margin)
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
 
-	var title := Label.new()
-	title.text = "TWO — Laboratorio inventario GLoot 3.0.1"
-	title.add_theme_font_size_override("font_size", 26)
-	column.add_child(title)
+	var header := HBoxContainer.new()
+	column.add_child(header)
 
-	var intro := Label.new()
-	intro.text = "Scenario di prova ispirato al tutorial: raccolta, pile, equipaggiamento e salvataggio."
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(intro)
+	var title := Label.new()
+	title.text = "TWO — Inventario"
+	title.add_theme_font_size_override("font_size", 28)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+
+	var platform_hint := Label.new()
+	platform_hint.text = "Touch • Mouse • Tastiera • Controller"
+	platform_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	platform_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	platform_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	header.add_child(platform_hint)
+
+	var help := Label.new()
+	help.text = "Seleziona gli oggetti per consultarli e usare le azioni disponibili. Su PC usa Tab/frecce/Invio o il controller; su Android tocca i controlli."
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(help)
+
+	tabs = TabContainer.new()
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(tabs)
+
+	_build_inventory_tab()
+	_build_equipment_tab()
+	_build_pickup_tab()
+	_build_save_tab()
+
+	status_view = Label.new()
+	status_view.custom_minimum_size = Vector2(0, 30)
+	status_view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_view.text = "Inventario pronto."
+	column.add_child(status_view)
+
+	tabs.current_tab = 0
+
+
+func _build_inventory_tab() -> void:
+	var page := HBoxContainer.new()
+	page.add_theme_constant_override("separation", 12)
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_child(page)
+	tabs.set_tab_title(tabs.get_tab_count() - 1, "Zaino")
+
+	var list_panel := PanelContainer.new()
+	list_panel.custom_minimum_size = Vector2(250, 0)
+	list_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(list_panel)
+
+	var list_column := VBoxContainer.new()
+	list_column.add_theme_constant_override("separation", 8)
+	list_panel.add_child(list_column)
+
+	var list_title := Label.new()
+	list_title.text = "Oggetti posseduti"
+	list_title.add_theme_font_size_override("font_size", 20)
+	list_column.add_child(list_title)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list_column.add_child(scroll)
+
+	inventory_list = VBoxContainer.new()
+	inventory_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inventory_list.add_theme_constant_override("separation", 6)
+	scroll.add_child(inventory_list)
+
+	var detail_panel := PanelContainer.new()
+	detail_panel.custom_minimum_size = Vector2(250, 0)
+	detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(detail_panel)
+
+	var detail_column := VBoxContainer.new()
+	detail_column.add_theme_constant_override("separation", 10)
+	detail_panel.add_child(detail_column)
+
+	var detail_heading := Label.new()
+	detail_heading.text = "Dettagli"
+	detail_heading.add_theme_font_size_override("font_size", 20)
+	detail_column.add_child(detail_heading)
+
+	details_title = Label.new()
+	details_title.text = "Nessun oggetto selezionato"
+	details_title.add_theme_font_size_override("font_size", 18)
+	details_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail_column.add_child(details_title)
+
+	details_description = Label.new()
+	details_description.text = "Scegli un oggetto dall'elenco per visualizzarne le informazioni."
+	details_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_column.add_child(details_description)
+
+	details_quantity = Label.new()
+	details_quantity.text = ""
+	detail_column.add_child(details_quantity)
 
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
-	column.add_child(actions)
+	detail_column.add_child(actions)
 
-	_add_button(actions, "Raccogli 5 pozioni", _on_add_potion)
-	_add_button(actions, "Dividi pila (2)", _on_split_potion)
-	_add_button(actions, "Raccogli spada", _on_add_sword)
-	_add_button(actions, "Equipaggia spada", _on_equip_sword)
-	_add_button(actions, "Rimuovi spada", _on_unequip_sword)
-	_add_button(actions, "Salva", _on_save)
-	_add_button(actions, "Carica", _on_load)
-
-	var inventory_title := Label.new()
-	inventory_title.text = "Inventario del giocatore"
-	inventory_title.add_theme_font_size_override("font_size", 18)
-	column.add_child(inventory_title)
-
-	inventory_view = RichTextLabel.new()
-	inventory_view.fit_content = true
-	inventory_view.scroll_active = false
-	inventory_view.custom_minimum_size = Vector2(0, 130)
-	column.add_child(inventory_view)
-
-	status_view = Label.new()
-	status_view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(status_view)
+	split_button = _add_button(actions, "Dividi pila", _on_split_selected)
+	equip_button = _add_button(actions, "Equipaggia", _on_equip_selected)
+	split_button.disabled = true
+	equip_button.disabled = true
 
 
-func _add_button(parent: Container, caption: String, callback: Callable) -> void:
+func _build_equipment_tab() -> void:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 12)
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_child(page)
+	tabs.set_tab_title(tabs.get_tab_count() - 1, "Equipaggiamento")
+
+	var heading := Label.new()
+	heading.text = "Equipaggiamento"
+	heading.add_theme_font_size_override("font_size", 22)
+	page.add_child(heading)
+
+	var explanation := Label.new()
+	explanation.text = "Gli oggetti equipaggiati occupano uno slot dedicato e non restano nello zaino."
+	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(explanation)
+
+	equipment_label = Label.new()
+	equipment_label.text = "Slot arma: (vuoto)"
+	equipment_label.add_theme_font_size_override("font_size", 18)
+	page.add_child(equipment_label)
+
+	var unequip := _add_button(page, "Rimuovi arma e riportala nello zaino", _on_unequip_sword)
+	unequip.custom_minimum_size = Vector2(0, 56)
+
+
+func _build_pickup_tab() -> void:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 12)
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_child(page)
+	tabs.set_tab_title(tabs.get_tab_count() - 1, "Raccolta")
+
+	var heading := Label.new()
+	heading.text = "Oggetti di prova"
+	heading.add_theme_font_size_override("font_size", 22)
+	page.add_child(heading)
+
+	var explanation := Label.new()
+	explanation.text = "Questi pulsanti simulano la raccolta durante una run. Le pozioni possono formare pile; la spada può essere equipaggiata nello slot arma."
+	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(explanation)
+
+	_add_button(page, "Raccogli 5 pozioni curative", _on_add_potion)
+	_add_button(page, "Raccogli spada da allenamento", _on_add_sword)
+
+
+func _build_save_tab() -> void:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 12)
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_child(page)
+	tabs.set_tab_title(tabs.get_tab_count() - 1, "Salvataggio")
+
+	var heading := Label.new()
+	heading.text = "Salvataggio locale"
+	heading.add_theme_font_size_override("font_size", 22)
+	page.add_child(heading)
+
+	var explanation := Label.new()
+	explanation.text = "Salva o ripristina lo zaino e lo slot arma sul dispositivo. Il file di prova è separato dai dati del gioco ufficiale."
+	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(explanation)
+
+	_add_button(page, "Salva inventario", _on_save)
+	_add_button(page, "Carica inventario", _on_load)
+
+
+func _add_button(parent: Container, caption: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
+	button.custom_minimum_size = Vector2(0, 54)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.focus_mode = Control.FOCUS_ALL
 	button.pressed.connect(callback)
 	parent.add_child(button)
+	return button
 
 
 func _load_protoset() -> bool:
@@ -182,36 +337,50 @@ func _check(description: String, passed: bool) -> void:
 		_push_status("Test fallito: " + description)
 
 
-func _on_add_potion() -> void:
-	var potion := inventory.create_item("consumables/potion")
-	var added := inventory.add_item_automerge(potion)
-	_push_status("Pozione raccolta." if added else "Impossibile aggiungere la pozione.")
+func _on_select_item(item: InventoryItem) -> void:
+	selected_item = item
+	_refresh_details()
+
+
+func _on_split_selected() -> void:
+	if selected_item == null or selected_item.get_stack_size() < 2:
+		_push_status("Seleziona una pila con almeno due oggetti.")
+		return
+	var split := inventory.split_stack(selected_item, 2)
+	if split == null:
+		_push_status("Divisione della pila non riuscita.")
+	else:
+		selected_item = split
+		_push_status("Pila divisa: selezionata la nuova pila da 2.")
 	_refresh_inventory()
 
 
-func _on_split_potion() -> void:
-	var potion := _find_item_by_title("Pozione curativa")
-	if potion == null or potion.get_stack_size() < 2:
-		_push_status("Non c'è una pila di pozioni sufficiente da dividere.")
+func _on_equip_selected() -> void:
+	if selected_item == null:
+		_push_status("Seleziona prima un oggetto.")
 		return
-	var split := inventory.split_stack(potion, 2)
-	_push_status("Pila divisa." if split != null else "Divisione non riuscita.")
+	var item_title := selected_item.get_title()
+	if weapon_slot.equip(selected_item):
+		selected_item = null
+		_push_status(item_title + " equipaggiato nello slot arma.")
+	else:
+		_push_status("Questo oggetto non può essere inserito nello slot arma.")
+	_refresh_inventory()
+
+
+func _on_add_potion() -> void:
+	var potion := inventory.create_item("consumables/potion")
+	if potion == null:
+		_push_status("Impossibile creare la pozione.")
+		return
+	var added := inventory.add_item_automerge(potion)
+	_push_status("Pozione raccolta." if added else "Impossibile aggiungere la pozione.")
 	_refresh_inventory()
 
 
 func _on_add_sword() -> void:
 	var sword := inventory.create_and_add_item("equipment/training_sword")
 	_push_status("Spada raccolta." if sword != null else "Impossibile aggiungere la spada.")
-	_refresh_inventory()
-
-
-func _on_equip_sword() -> void:
-	var sword := _find_item_by_title("Spada da allenamento")
-	if sword == null:
-		_push_status("Nessuna spada disponibile nell'inventario.")
-		return
-	var equipped := weapon_slot.equip(sword)
-	_push_status("Spada equipaggiata." if equipped else "Equipaggiamento non riuscito.")
 	_refresh_inventory()
 
 
@@ -222,7 +391,7 @@ func _on_unequip_sword() -> void:
 		return
 	if weapon_slot.clear():
 		var returned := inventory.add_item(sword)
-		_push_status("Spada rimossa e restituita." if returned else "Slot liberato, ma inventario pieno.")
+		_push_status("Spada rimossa e restituita allo zaino." if returned else "Slot liberato, ma restituzione allo zaino non riuscita.")
 	else:
 		_push_status("Impossibile liberare lo slot.")
 	_refresh_inventory()
@@ -239,7 +408,7 @@ func _on_save() -> void:
 		return
 	file.store_string(JSON.stringify(save_data))
 	file.close()
-	_push_status("Inventario e slot salvati in " + SAVE_PATH)
+	_push_status("Zaino e slot arma salvati sul dispositivo.")
 	_refresh_inventory()
 
 
@@ -255,31 +424,64 @@ func _on_load() -> void:
 	var save_data: Dictionary = parser.data
 	var inventory_ok := inventory.deserialize(save_data.get("inventory", {}))
 	var slot_ok := weapon_slot.deserialize(save_data.get("weapon_slot", {}))
+	selected_item = null
 	_push_status("Salvataggio caricato." if inventory_ok and slot_ok else "Caricamento incompleto.")
 	_refresh_inventory()
 
 
-func _find_item_by_title(item_title: String) -> InventoryItem:
-	for item in inventory.get_items():
-		if item.get_title() == item_title:
-			return item
-	return null
-
-
 func _refresh_inventory() -> void:
-	if inventory == null or inventory_view == null:
+	if inventory_list == null:
 		return
-	var lines: Array[String] = []
-	for item in inventory.get_items():
-		lines.append("• %s × %d" % [item.get_title(), item.get_stack_size()])
-	if lines.is_empty():
-		lines.append("(vuoto)")
+	for child in inventory_list.get_children():
+		child.queue_free()
+
+	var items := inventory.get_items()
+	if items.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "Lo zaino è vuoto."
+		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		inventory_list.add_child(empty_label)
+	else:
+		for item in items:
+			var caption := item.get_title()
+			if item.get_max_stack_size() > 1:
+				caption += "   × " + str(item.get_stack_size())
+			var item_button := _add_button(inventory_list, caption, Callable(self, "_on_select_item").bind(item))
+			item_button.custom_minimum_size = Vector2(0, 58)
+
+	if selected_item != null and not inventory.has_item(selected_item):
+		selected_item = null
+	_refresh_details()
+	_refresh_equipment()
+
+
+func _refresh_details() -> void:
+	if details_title == null:
+		return
+	if selected_item == null:
+		details_title.text = "Nessun oggetto selezionato"
+		details_description.text = "Scegli un oggetto dall'elenco per visualizzarne le informazioni."
+		details_quantity.text = ""
+		split_button.disabled = true
+		equip_button.disabled = true
+		return
+
+	details_title.text = selected_item.get_title()
+	details_description.text = selected_item.get_property("description")
+	details_quantity.text = "Quantità: %d" % selected_item.get_stack_size()
+	split_button.disabled = selected_item.get_stack_size() < 2
+	equip_button.disabled = false
+
+
+func _refresh_equipment() -> void:
+	if equipment_label == null:
+		return
 	var equipped := weapon_slot.get_item()
-	lines.append("")
-	lines.append("Slot arma: " + (equipped.get_title() if equipped != null else "(vuoto)"))
-	inventory_view.text = "\n".join(lines)
+	equipment_label.text = "Slot arma: " + (equipped.get_title() if equipped != null else "(vuoto)")
 
 
 func _push_status(message: String) -> void:
 	if status_view != null:
 		status_view.text = message
+	elif not message.is_empty():
+		push_warning(message)
