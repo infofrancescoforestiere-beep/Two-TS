@@ -114,7 +114,8 @@ func _build_interface() -> void:
 	column.add_child(status_view)
 
 	tabs.current_tab = 0
-	home_screen.hide()
+	menu_root.hide()
+	home_screen.show()
 
 
 func _open_inventory_menu() -> void:
