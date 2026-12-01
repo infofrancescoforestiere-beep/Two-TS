@@ -62,7 +62,7 @@ func _build_interface() -> void:
 	home_panel.add_child(home_hint)
 
 	home_open_button = _add_button(home_panel, "Apri inventario", _open_inventory_menu)
-	home_open_button.custom_minimum_size = Vector2(0, 60)
+	home_open_button.custom_minimum_size = Vector2(0, 68)
 
 	menu_root = MarginContainer.new()
 	menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -93,7 +93,7 @@ func _build_interface() -> void:
 	header.add_child(platform_hint)
 
 	close_button = _add_button(header, "Chiudi", _close_inventory_menu)
-	close_button.custom_minimum_size = Vector2(112, 54)
+	close_button.custom_minimum_size = Vector2(120, 64)
 
 	var help := Label.new()
 	help.text = "Seleziona gli oggetti per consultarli e usare le azioni disponibili. Su PC usa Tab/frecce/Invio o il controller; su Android tocca i controlli."
@@ -106,7 +106,7 @@ func _build_interface() -> void:
 	var navigation_labels := ["Zaino", "Equipaggiamento", "Raccolta", "Salvataggio"]
 	for index in range(navigation_labels.size()):
 		var nav_button := _add_button(navigation, navigation_labels[index], Callable(self, "_switch_tab").bind(index))
-		nav_button.custom_minimum_size = Vector2(0, 54)
+		nav_button.custom_minimum_size = Vector2(0, 64)
 		nav_button.toggle_mode = true
 		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab_nav_buttons.append(nav_button)
@@ -245,12 +245,12 @@ func _build_inventory_tab() -> void:
 	split_amount.prefix = "Qtà "
 	split_amount.value_changed.connect(_on_split_amount_changed)
 	split_minus_button = _add_button(actions, "−", _on_split_amount_decrement)
-	split_minus_button.custom_minimum_size = Vector2(54, 54)
-	split_amount.custom_minimum_size = Vector2(100, 54)
+	split_minus_button.custom_minimum_size = Vector2(64, 64)
+	split_amount.custom_minimum_size = Vector2(110, 64)
 	split_amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	actions.add_child(split_amount)
 	split_plus_button = _add_button(actions, "+", _on_split_amount_increment)
-	split_plus_button.custom_minimum_size = Vector2(54, 54)
+	split_plus_button.custom_minimum_size = Vector2(64, 64)
 	split_button = _add_button(actions, "Dividi pila", _on_split_selected)
 	equip_button = _add_button(actions, "Equipaggia", _on_equip_selected)
 	split_button.disabled = true
@@ -280,7 +280,7 @@ func _build_equipment_tab() -> void:
 	page.add_child(equipment_label)
 
 	var unequip := _add_button(page, "Rimuovi arma e riportala nello zaino", _on_unequip_sword)
-	unequip.custom_minimum_size = Vector2(0, 56)
+	unequip.custom_minimum_size = Vector2(0, 64)
 
 
 func _build_pickup_tab() -> void:
@@ -328,7 +328,7 @@ func _build_save_tab() -> void:
 func _add_button(parent: Container, caption: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(0, 54)
+	button.custom_minimum_size = Vector2(0, 64)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL
 	button.pressed.connect(callback)
@@ -650,7 +650,7 @@ func _refresh_inventory() -> void:
 				caption += "   × " + str(item.get_stack_size())
 			var item_button := Button.new()
 			item_button.text = caption
-			item_button.custom_minimum_size = Vector2(0, 58)
+			item_button.custom_minimum_size = Vector2(0, 68)
 			item_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			item_button.focus_mode = Control.FOCUS_ALL
 			item_button.toggle_mode = true
