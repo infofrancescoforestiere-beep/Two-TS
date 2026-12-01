@@ -243,6 +243,7 @@ func _build_inventory_tab() -> void:
 	split_amount.value = 2
 	split_amount.step = 1
 	split_amount.prefix = "Qtà "
+	split_amount.focus_mode = Control.FOCUS_ALL
 	split_amount.value_changed.connect(_on_split_amount_changed)
 	split_minus_button = _add_button(actions, "−", _on_split_amount_decrement)
 	split_minus_button.custom_minimum_size = Vector2(64, 64)
