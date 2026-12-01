@@ -565,7 +565,11 @@ func _on_unequip_sword() -> void:
 		return
 	if weapon_slot.clear():
 		var returned := inventory.add_item(sword)
-		_push_status("Spada rimossa e restituita allo zaino." if returned else "Slot liberato, ma restituzione allo zaino non riuscita.")
+		if returned:
+			_push_status("Spada rimossa e restituita allo zaino.")
+		else:
+			weapon_slot.equip(sword)
+			_push_status("Restituzione non riuscita: la spada è rimasta equipaggiata.")
 	else:
 		_push_status("Impossibile liberare lo slot.")
 	_refresh_inventory()
@@ -595,20 +599,31 @@ func _on_load() -> void:
 	if parse_error != OK:
 		_push_status("Il file di salvataggio non è un JSON valido.")
 		return
+	if typeof(parser.data) != TYPE_DICTIONARY:
+		_push_status("Il salvataggio non contiene un oggetto JSON valido.")
+		return
 	var save_data: Dictionary = parser.data
-	var inventory_ok := inventory.deserialize(save_data.get("inventory", {}))
+	var inventory_data = save_data.get("inventory", null)
+	var slot_data = save_data.get("weapon_slot", {})
+	if typeof(inventory_data) != TYPE_DICTIONARY or typeof(slot_data) != TYPE_DICTIONARY:
+		_push_status("Il salvataggio non contiene i dati richiesti per inventario ed equipaggiamento.")
+		return
+
+	var inventory_ok := inventory.deserialize(inventory_data)
 	var slot_ok := false
 	if inventory_ok:
 		protoset = inventory.protoset
 		weapon_slot.clear()
 		weapon_slot.protoset = protoset
-		var slot_data: Dictionary = save_data.get("weapon_slot", {})
 		if slot_data.has("item"):
-			var restored_slot_item := InventoryItem.new()
-			slot_ok = restored_slot_item.deserialize(slot_data["item"])
-			if slot_ok:
-				restored_slot_item.protoset = protoset
-				slot_ok = weapon_slot.equip(restored_slot_item)
+			if typeof(slot_data["item"]) == TYPE_DICTIONARY:
+				var restored_slot_item := InventoryItem.new()
+				slot_ok = restored_slot_item.deserialize(slot_data["item"])
+				if slot_ok and _can_equip_weapon(restored_slot_item):
+					restored_slot_item.protoset = protoset
+					slot_ok = weapon_slot.equip(restored_slot_item)
+				else:
+					slot_ok = false
 		else:
 			slot_ok = true
 	selected_item = null
