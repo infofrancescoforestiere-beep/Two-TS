@@ -28,13 +28,16 @@ If the repository is already cloned, initialize the GLoot submodule:
 git submodule update --init --recursive
 ```
 
-## Interactive tutorial-like checks
+## Inventory menu prototype
 
-Run the main scene and use the buttons to:
-- collect stacks of five healing potions (maximum stack size ten);
-- split a potion stack;
-- collect, equip and unequip a training sword;
-- save and reload the inventory and weapon slot.
+The experiment now uses a navigable menu instead of a single debug-button panel:
+
+- **Zaino:** select an item, inspect its description and quantity, split a stack, or attempt to equip it.
+- **Equipaggiamento:** inspect the weapon slot and return the equipped item to the inventory.
+- **Raccolta:** simulate collecting healing potions and a training sword.
+- **Salvataggio:** save and reload the inventory and weapon slot locally.
+
+The same menu is being designed for Android landscape and Steam/PC. Buttons have touch-sized targets and keyboard/controller focus; the menu can also be operated with a mouse. The intended PC navigation uses the standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration.
 
 On startup the scene also runs regression checks for item creation, stack size, splitting, automatic stack merging, JSON serialization/deserialization, and equipment slot behavior. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
@@ -49,6 +52,7 @@ godot --headless --path experiments/gloot-inventory --quit-after 2
 - This is a standalone test scene, not the official tutorial scene or the private game project.
 - It tests one generic equipment slot. It does **not** yet implement TWO's class-specific slot rules, unlock conditions, or item compatibility rules.
 - The prototype data is deliberately small and illustrative; it is not the game's item catalog.
+- The menu is an integration prototype, not final game art or a final UI layout.
 - No GitHub Actions workflow is added or launched.
 - The experiment is not approved for transfer into the private game repository.
-- Runtime verification remains pending until the project is opened and run with Godot 4.4.1; static source review is not a substitute for that test.
+- Runtime verification remains pending until the project is opened and run with Godot 4.4.1 on desktop and Android; static source review is not a substitute for those tests.
