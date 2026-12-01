@@ -56,7 +56,7 @@ The lab home screen keeps the test-only tools separate from the reusable menu: s
 
 The same inventory logic and menu are intended for Steam on PC and Android APK, both in landscape. Buttons have larger touch targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration or platform export presets.
 
-On startup the lab runs **19 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, and weapon-slot serialization/restoration. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the lab runs **29 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
