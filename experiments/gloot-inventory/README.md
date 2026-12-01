@@ -30,16 +30,16 @@ git submodule update --init --recursive
 
 ## Inventory menu prototype
 
-The experiment now uses a navigable menu instead of a single debug-button panel. It can be opened from the lab home screen and closed with its button or the standard `ui_cancel` action (Escape / controller Back):
+The experiment now opens on a lab home screen. The inventory menu can be opened with its button and closed with its button or the standard `ui_cancel` action (Escape / controller Back). A dedicated row of large navigation buttons switches between menu sections, so the tabs can be operated with touch, mouse, keyboard, or controller:
 
-- **Zaino:** select an item, inspect its description and quantity, split a stack, or attempt to equip it.
-- **Equipaggiamento:** inspect the weapon slot and return the equipped item to the inventory.
+- **Zaino:** select an item, inspect its description and quantity, choose how many units to split using the quantity field or large +/- buttons, and equip only items compatible with the weapon slot.
+- **Equipaggiamento:** inspect the weapon slot, replace the equipped weapon without losing the previous one, and return the equipped item to the inventory.
 - **Raccolta:** simulate collecting healing potions and a training sword.
 - **Salvataggio:** save and reload the inventory and weapon slot locally.
 
-The same menu is being designed for Android landscape and Steam/PC. Buttons have touch-sized targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses the standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration.
+The same inventory logic and menu are intended for Steam on PC and Android APK, both in landscape. Buttons have touch-sized targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration or platform export presets.
 
-On startup the scene also runs regression checks for item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, and weapon-slot serialization/restoration. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the scene also runs regression checks for item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, and weapon-slot serialization/restoration. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
@@ -55,4 +55,4 @@ godot --headless --path experiments/gloot-inventory --quit-after 2
 - The menu is an integration prototype, not final game art or a final UI layout.
 - No GitHub Actions workflow is added or launched.
 - The experiment is not approved for transfer into the private game repository.
-- Runtime verification remains pending until the project is opened and run with Godot 4.4.1 on desktop and Android; static source review is not a substitute for those tests.
+- Runtime verification remains pending until the project is opened and run with Godot 4.4.1 on Steam/PC and Android APK; static source review is not a substitute for those tests.
