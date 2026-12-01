@@ -66,7 +66,7 @@ Comportamento presente:
 
 La suite headless verifica che lo Slime trovi un percorso attorno a una parete finita e raggiunga il giocatore, oltre a controllare il contatto, la fuga prima della scadenza, la ricattura e il Game Over quando il giocatore continua a spingere contro un ostacolo senza riuscire a liberarsi. Il Game Over da inglobamento non sottrae cuori né chiama il danno standard. Per la riproduzione, verifica la distanza di deposizione su linea retta, curva a 90 gradi e inversione di direzione, la schiusa singola manuale e la schiusa automatica con durata ridotta in ambiente di test, controllando che il discendente non possa riprodursi.
 
-L'inseguimento usa una griglia A* costruita dinamicamente nello spazio fisico: le celle non sufficientemente libere per il corpo dello Slime vengono escluse, i percorsi evitano il taglio diagonale degli angoli e il percorso viene ricalcolato a intervalli configurabili o quando il bersaglio si sposta. Se non trova un percorso, lo Slime attende e riprova invece di continuare a spingere contro l'ostacolo.
+L'inseguimento usa una griglia A* costruita dinamicamente nello spazio fisico: le celle non sufficientemente libere per il corpo dello Slime vengono escluse, i percorsi evitano il taglio diagonale degli angoli e il percorso viene ricalcolato a intervalli configurabili o quando il bersaglio si sposta. Se non trova un percorso, lo Slime attende e riprova invece di continuare a spingere contro l'ostacolo. Il layer fisico 3 (bitmask 4) è riservato ai blocchi delle porte: lo Slime lo include nella propria collision mask, mentre il giocatore può ignorarlo. In questo modo una porta resta un confine invalicabile per il nemico anche quando è attraversabile dal giocatore.
 
 I valori di velocità, distanze, durata e dimensioni sono parametri provvisori configurabili, non bilanciamento definitivo. Il tempo di incubazione predefinito è compreso fra 3 e 5 secondi; la pozza inizia a pulsare visibilmente nell'ultima parte dell'attesa.
 
@@ -74,7 +74,7 @@ I valori di velocità, distanze, durata e dimensioni sono parametri provvisori c
 
 - Il test della scia copre segmenti rettilinei, una curva a 90 gradi e un'inversione. Resta da verificare il posizionamento rispetto a ostacoli reali e collisioni del livello.
 - La grafica è un segnaposto procedurale, non l'artwork definitivo.
-- Il pathfinding è stato coperto da un test automatico con una parete finita; restano da collaudare mappe articolate, corridoi stretti, ostacoli dinamici e prestazioni in livelli grandi.
+- Il pathfinding è coperto da un test automatico con una parete finita. È stato aggiunto anche un test per una porta attraversabile dal giocatore ma invalicabile per lo Slime; questo nuovo test non è ancora stato eseguito in Godot. Restano da collaudare mappe articolate, corridoi stretti, ostacoli dinamici e prestazioni in livelli grandi.
 - Collisioni e integrazione nella scena reale del tutorial non sono ancora collaudate.
 - Il segnale di Game Over deve ancora essere collegato al flusso di fine tutorial di TWO.
 - Non è stata eseguita una prova visiva in una build giocabile: la verifica attuale è automatizzata e headless.
