@@ -9,6 +9,14 @@ config/name="TWO - GLoot Inventory Lab"
 run/main_scene="res://scenes/inventory_lab.tscn"
 config/features=PackedStringArray("4.4")
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/handheld/orientation=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gloot/plugin.cfg")
