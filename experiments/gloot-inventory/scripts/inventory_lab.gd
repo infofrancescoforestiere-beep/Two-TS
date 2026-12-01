@@ -361,6 +361,19 @@ func _run_regression_checks() -> void:
 	_check("Equipaggiamento oggetto", equipped)
 	_check("Oggetto rimosso dall'inventario", sword != null and not test_inventory.has_item(sword))
 	_check("Oggetto presente nello slot", test_slot.get_item() == sword)
+	var slot_snapshot := test_slot.serialize()
+	var slot_round_trip_ok := false
+	if slot_snapshot.has("item"):
+		var slot_item_copy := InventoryItem.new()
+		slot_round_trip_ok = slot_item_copy.deserialize(slot_snapshot["item"])
+		if slot_round_trip_ok:
+			slot_item_copy.protoset = protoset
+			var round_trip_slot := ItemSlot.new()
+			round_trip_slot.protoset = protoset
+			add_child(round_trip_slot)
+			slot_round_trip_ok = round_trip_slot.equip(slot_item_copy)
+			round_trip_slot.free()
+	_check("Salvataggio e ripristino dello slot arma", slot_round_trip_ok)
 	var unequipped := test_slot.clear()
 	_check("Rimozione dallo slot", unequipped)
 	_check("Oggetto liberato dallo slot", sword != null and sword.get_inventory() == null)
@@ -477,7 +490,20 @@ func _on_load() -> void:
 		return
 	var save_data: Dictionary = parser.data
 	var inventory_ok := inventory.deserialize(save_data.get("inventory", {}))
-	var slot_ok := weapon_slot.deserialize(save_data.get("weapon_slot", {}))
+	var slot_ok := false
+	if inventory_ok:
+		protoset = inventory.protoset
+		weapon_slot.clear()
+		weapon_slot.protoset = protoset
+		var slot_data: Dictionary = save_data.get("weapon_slot", {})
+		if slot_data.has("item"):
+			var restored_slot_item := InventoryItem.new()
+			slot_ok = restored_slot_item.deserialize(slot_data["item"])
+			if slot_ok:
+				restored_slot_item.protoset = protoset
+				slot_ok = weapon_slot.equip(restored_slot_item)
+		else:
+			slot_ok = true
 	selected_item = null
 	_push_status("Salvataggio caricato." if inventory_ok and slot_ok else "Caricamento incompleto.")
 	_refresh_inventory()
