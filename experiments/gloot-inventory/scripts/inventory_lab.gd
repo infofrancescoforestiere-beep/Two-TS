@@ -140,7 +140,7 @@ func _build_inventory_tab() -> void:
 	details_description = Label.new()
 	details_description.text = "Scegli un oggetto dall'elenco per visualizzarne le informazioni."
 	details_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details_column.add_child(details_description)
+	detail_column.add_child(details_description)
 
 	details_quantity = Label.new()
 	details_quantity.text = ""
@@ -467,7 +467,7 @@ func _refresh_details() -> void:
 		return
 
 	details_title.text = selected_item.get_title()
-	details_description.text = selected_item.get_property("description")
+	details_description.text = str(selected_item.get_property("description", "Nessuna descrizione disponibile."))
 	details_quantity.text = "Quantità: %d" % selected_item.get_stack_size()
 	split_button.disabled = selected_item.get_stack_size() < 2
 	equip_button.disabled = false
