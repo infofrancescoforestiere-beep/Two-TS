@@ -37,6 +37,16 @@ The experiment opens on a lab home screen. The actual inventory menu is now a se
 - The host supplies a GLoot `Inventory` and `ItemSlot` through `configure(inventory, weapon_slot)`.
 - The component exposes `open_menu()`, `close_menu()`, `refresh_view()`, and the `close_requested` signal so a tutorial, pause menu, or another host scene can control it without carrying the lab code.
 
+Example host integration (illustrative; not yet added to the private game):
+
+```gdscript
+var menu := preload("res://scenes/inventory_menu.tscn").instantiate() as InventoryMenu
+add_child(menu)
+menu.configure(player_inventory, weapon_slot)
+menu.close_requested.connect(_on_inventory_menu_closed)
+menu.open_menu()
+```
+
 The menu has two sections, both navigable with large buttons:
 
 - **Zaino:** select an item, inspect its description and quantity, choose how many units to split using the quantity field or large +/- buttons, and equip only items compatible with the weapon slot.
