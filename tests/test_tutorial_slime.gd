@@ -222,6 +222,63 @@ func _run() -> void:
 	_expect(maximum_detour_y >= 70.0, "A* pathfinding must steer the Slime around the end of the wall.")
 	_expect(path_slime.state == SlimeScript.State.ENGULFING, "The Slime must reach the player after navigating around the wall.")
 
+	# A doorway is a solid boundary for enemies even when the player can cross it.
+	var door_world := Node2D.new()
+	root.add_child(door_world)
+
+	var door_slime = SlimeScene.instantiate()
+	door_slime.reproduction_enabled = false
+	door_slime.target_group = &"door_test_target"
+	door_slime.detection_radius = 500.0
+	door_slime.movement_speed = 180.0
+	door_slime.pathfinding_repath_interval = 0.2
+	door_slime.collision_mask = 5 # Environment + enemy-only door blockers.
+	door_slime.position = Vector2(-180.0, 0.0)
+	door_world.add_child(door_slime)
+
+	var door_player := MockPlayer.new()
+	door_player.collision_layer = 1
+	door_player.collision_mask = 1 # The player does not collide with enemy-only door blockers.
+	door_player.add_to_group(&"door_test_target")
+	door_player.position = Vector2(-100.0, 0.0)
+	door_player.movement_input = Vector2.RIGHT
+	var door_player_collision := CollisionShape2D.new()
+	var door_player_shape := CircleShape2D.new()
+	door_player_shape.radius = 15.0
+	door_player_collision.shape = door_player_shape
+	door_player.add_child(door_player_collision)
+	door_world.add_child(door_player)
+
+	# The two wall segments form a narrow doorway; the dedicated door blocker closes it for enemies.
+	for wall_y in [-270.0, 270.0]:
+		var room_wall := StaticBody2D.new()
+		room_wall.collision_layer = 1
+		room_wall.position = Vector2(0.0, wall_y)
+		var room_wall_collision := CollisionShape2D.new()
+		var room_wall_shape := RectangleShape2D.new()
+		room_wall_shape.size = Vector2(24.0, 460.0)
+		room_wall_collision.shape = room_wall_shape
+		room_wall.add_child(room_wall_collision)
+		door_world.add_child(room_wall)
+
+	var enemy_door_blocker := StaticBody2D.new()
+	enemy_door_blocker.collision_layer = 4 # Physics layer 3: enemy-only door blocker.
+	enemy_door_blocker.position = Vector2.ZERO
+	var enemy_door_collision := CollisionShape2D.new()
+	var enemy_door_shape := RectangleShape2D.new()
+	enemy_door_shape.size = Vector2(24.0, 80.0)
+	enemy_door_collision.shape = enemy_door_shape
+	enemy_door_blocker.add_child(enemy_door_collision)
+	door_world.add_child(enemy_door_blocker)
+
+	for _frame in range(120):
+		await physics_frame
+	_expect(door_player.global_position.x > 100.0, "The player must be able to cross a doorway that is blocked only for enemies.")
+	_expect(door_slime.global_position.x < -20.0, "The Slime must treat the doorway as a solid wall and remain in its room.")
+	_expect(door_slime.state == SlimeScript.State.CHASING, "The Slime must keep chasing without crossing the enemy-only door blocker.")
+
+	door_world.free()
+
 	world.free()
 	if failures.is_empty():
 		print("TWO-TS TESTS: PASS")
