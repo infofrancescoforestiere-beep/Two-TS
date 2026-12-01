@@ -4,3 +4,6 @@
 [submodule "external/references/expresso-inventory-system"]
 	path = external/references/expresso-inventory-system
 	url = https://github.com/expressobits/inventory-system.git
+[submodule "experiments/gloot-inventory/addons/gloot"]
+	path = experiments/gloot-inventory/addons/gloot
+	url = https://github.com/peter-kish/gloot.git
