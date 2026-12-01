@@ -6,6 +6,8 @@ const SAVE_PATH := "user://two_inventory_save.json"
 var protoset: JSON
 var inventory: Inventory
 var weapon_slot: ItemSlot
+var menu_root: MarginContainer
+var home_screen: CenterContainer
 var tabs: TabContainer
 var inventory_list: VBoxContainer
 var details_title: Label
@@ -31,17 +33,41 @@ func _ready() -> void:
 
 
 func _build_interface() -> void:
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_bottom", 14)
-	add_child(margin)
+	home_screen = CenterContainer.new()
+	home_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(home_screen)
+
+	var home_panel := VBoxContainer.new()
+	home_panel.custom_minimum_size = Vector2(280, 0)
+	home_panel.add_theme_constant_override("separation", 12)
+	home_screen.add_child(home_panel)
+
+	var home_title := Label.new()
+	home_title.text = "TWO — Laboratorio inventario"
+	home_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	home_title.add_theme_font_size_override("font_size", 26)
+	home_panel.add_child(home_title)
+
+	var home_hint := Label.new()
+	home_hint.text = "Menu inventario di prova. Premi Esc / Indietro per alternare la schermata, oppure usa il pulsante."
+	home_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	home_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	home_panel.add_child(home_hint)
+
+	var open_button := _add_button(home_panel, "Apri inventario", _open_inventory_menu)
+	open_button.custom_minimum_size = Vector2(0, 60)
+
+	menu_root = MarginContainer.new()
+	menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu_root.add_theme_constant_override("margin_left", 18)
+	menu_root.add_theme_constant_override("margin_top", 14)
+	menu_root.add_theme_constant_override("margin_right", 18)
+	menu_root.add_theme_constant_override("margin_bottom", 14)
+	add_child(menu_root)
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
-	margin.add_child(column)
+	menu_root.add_child(column)
 
 	var header := HBoxContainer.new()
 	column.add_child(header)
@@ -58,6 +84,9 @@ func _build_interface() -> void:
 	platform_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	platform_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header.add_child(platform_hint)
+
+	var close_button := _add_button(header, "Chiudi", _close_inventory_menu)
+	close_button.custom_minimum_size = Vector2(112, 54)
 
 	var help := Label.new()
 	help.text = "Seleziona gli oggetti per consultarli e usare le azioni disponibili. Su PC usa Tab/frecce/Invio o il controller; su Android tocca i controlli."
@@ -81,6 +110,27 @@ func _build_interface() -> void:
 	column.add_child(status_view)
 
 	tabs.current_tab = 0
+	home_screen.hide()
+
+
+func _open_inventory_menu() -> void:
+	home_screen.hide()
+	menu_root.show()
+	tabs.current_tab = 0
+
+
+func _close_inventory_menu() -> void:
+	menu_root.hide()
+	home_screen.show()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if menu_root.visible:
+			_close_inventory_menu()
+		else:
+			_open_inventory_menu()
+		get_viewport().set_input_as_handled()
 
 
 func _build_inventory_tab() -> void:
