@@ -1,3 +1,4 @@
+class_name InventoryMenu
 extends Control
 
 signal close_requested
