@@ -20,6 +20,8 @@ var equip_button: Button
 var equipment_label: Label
 var status_view: Label
 var selected_item: InventoryItem
+var selected_item_button: Button
+var split_amount: SpinBox
 var test_results: Array[String] = []
 
 
@@ -205,6 +207,14 @@ func _build_inventory_tab() -> void:
 	actions.add_theme_constant_override("v_separation", 8)
 	detail_column.add_child(actions)
 
+	split_amount = SpinBox.new()
+	split_amount.min_value = 1
+	split_amount.max_value = 4
+	split_amount.value = 2
+	split_amount.step = 1
+	split_amount.custom_minimum_size = Vector2(120, 54)
+	split_amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	actions.add_child(split_amount)
 	split_button = _add_button(actions, "Dividi pila", _on_split_selected)
 	equip_button = _add_button(actions, "Equipaggia", _on_equip_selected)
 	split_button.disabled = true
@@ -352,12 +362,13 @@ func _run_regression_checks() -> void:
 	_check("Ripristino inventario", restored_ok)
 	_check("Ripristino delle pile", restored.get_item_count() == test_inventory.get_item_count())
 
-	var sword := test_inventory.create_and_add_item("equipment/training_sword")
 	var test_slot := ItemSlot.new()
 	test_slot.name = "RegressionWeaponSlot"
 	test_slot.protoset = protoset
 	add_child(test_slot)
-	var equipped := sword != null and test_slot.equip(sword)
+	_check("Slot arma rifiuta la pozione", potion != null and not _can_equip_weapon(potion))
+	var sword := test_inventory.create_and_add_item("equipment/training_sword")
+	var equipped := sword != null and _can_equip_weapon(sword) and test_slot.equip(sword)
 	_check("Equipaggiamento oggetto", equipped)
 	_check("Oggetto rimosso dall'inventario", sword != null and not test_inventory.has_item(sword))
 	_check("Oggetto presente nello slot", test_slot.get_item() == sword)
@@ -404,8 +415,12 @@ func _check(description: String, passed: bool) -> void:
 		_push_status("Test fallito: " + description)
 
 
-func _on_select_item(item: InventoryItem) -> void:
+func _on_select_item(item: InventoryItem, source_button: Button) -> void:
+	if is_instance_valid(selected_item_button):
+		selected_item_button.button_pressed = false
 	selected_item = item
+	selected_item_button = source_button
+	selected_item_button.button_pressed = true
 	_refresh_details()
 
 
@@ -413,7 +428,11 @@ func _on_split_selected() -> void:
 	if selected_item == null or selected_item.get_stack_size() < 2:
 		_push_status("Seleziona una pila con almeno due oggetti.")
 		return
-	var split := inventory.split_stack(selected_item, 2)
+	var amount := int(split_amount.value)
+	if amount < 1 or amount >= selected_item.get_stack_size():
+		_push_status("La quantità da dividere deve essere inferiore alla pila.")
+		return
+	var split := inventory.split_stack(selected_item, amount)
 	if split == null:
 		_push_status("Divisione della pila non riuscita.")
 	else:
@@ -425,6 +444,9 @@ func _on_split_selected() -> void:
 func _on_equip_selected() -> void:
 	if selected_item == null:
 		_push_status("Seleziona prima un oggetto.")
+		return
+	if not _can_equip_weapon(selected_item):
+		_push_status("Solo gli oggetti compatibili con lo slot arma possono essere equipaggiati.")
 		return
 	var item_title := selected_item.get_title()
 	if weapon_slot.equip(selected_item):
@@ -526,11 +548,21 @@ func _refresh_inventory() -> void:
 			var caption := item.get_title()
 			if item.get_max_stack_size() > 1:
 				caption += "   × " + str(item.get_stack_size())
-			var item_button := _add_button(inventory_list, caption, Callable(self, "_on_select_item").bind(item))
+			var item_button := Button.new()
+			item_button.text = caption
 			item_button.custom_minimum_size = Vector2(0, 58)
+			item_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			item_button.focus_mode = Control.FOCUS_ALL
+			item_button.toggle_mode = true
+			item_button.button_pressed = item == selected_item
+			item_button.pressed.connect(_on_select_item.bind(item, item_button))
+			inventory_list.add_child(item_button)
+			if item == selected_item:
+				selected_item_button = item_button
 
 	if selected_item != null and not inventory.has_item(selected_item):
 		selected_item = null
+		selected_item_button = null
 	_refresh_details()
 	_refresh_equipment()
 
@@ -544,13 +576,22 @@ func _refresh_details() -> void:
 		details_quantity.text = ""
 		split_button.disabled = true
 		equip_button.disabled = true
+		split_amount.editable = false
 		return
 
 	details_title.text = selected_item.get_title()
 	details_description.text = str(selected_item.get_property("description", "Nessuna descrizione disponibile."))
 	details_quantity.text = "Quantità: %d" % selected_item.get_stack_size()
-	split_button.disabled = selected_item.get_stack_size() < 2
-	equip_button.disabled = false
+	var stack_size := selected_item.get_stack_size()
+	split_amount.max_value = max(1, stack_size - 1)
+	split_amount.value = min(int(split_amount.value), int(split_amount.max_value))
+	split_amount.editable = stack_size > 1
+	split_button.disabled = stack_size < 2
+	equip_button.disabled = not _can_equip_weapon(selected_item)
+
+
+func _can_equip_weapon(item: InventoryItem) -> bool:
+	return item != null and str(item.get_property("slot_type", "")) == "weapon"
 
 
 func _refresh_equipment() -> void:
