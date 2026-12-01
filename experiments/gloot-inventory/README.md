@@ -30,14 +30,14 @@ git submodule update --init --recursive
 
 ## Inventory menu prototype
 
-The experiment now uses a navigable menu instead of a single debug-button panel:
+The experiment now uses a navigable menu instead of a single debug-button panel. It can be opened from the lab home screen and closed with its button or the standard `ui_cancel` action (Escape / controller Back):
 
 - **Zaino:** select an item, inspect its description and quantity, split a stack, or attempt to equip it.
 - **Equipaggiamento:** inspect the weapon slot and return the equipped item to the inventory.
 - **Raccolta:** simulate collecting healing potions and a training sword.
 - **Salvataggio:** save and reload the inventory and weapon slot locally.
 
-The same menu is being designed for Android landscape and Steam/PC. Buttons have touch-sized targets and keyboard/controller focus; the menu can also be operated with a mouse. The intended PC navigation uses the standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration.
+The same menu is being designed for Android landscape and Steam/PC. Buttons have touch-sized targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses the standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration.
 
 On startup the scene also runs regression checks for item creation, stack size, splitting, automatic stack merging, JSON serialization/deserialization, and equipment slot behavior. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
