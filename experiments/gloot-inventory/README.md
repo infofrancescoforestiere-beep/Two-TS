@@ -30,12 +30,11 @@ git submodule update --init --recursive
 
 ## Inventory menu prototype
 
-The experiment now opens on a lab home screen. The inventory menu can be opened with its button and closed with its button or the standard `ui_cancel` action (Escape / controller Back). A dedicated row of large navigation buttons switches between menu sections, so the tabs can be operated with touch, mouse, keyboard, or controller:
+The experiment now opens on a lab home screen. The inventory menu can be opened with its button and closed with its button or the standard `ui_cancel` action (Escape / controller Back). A dedicated row of large navigation buttons switches between the **Zaino**, **Equipaggiamento**, and **Laboratorio** sections, so they can be operated with touch, mouse, keyboard, or controller. The first two sections represent the actual inventory menu prototype; the third contains lab-only test tools:
 
 - **Zaino:** select an item, inspect its description and quantity, choose how many units to split using the quantity field or large +/- buttons, and equip only items compatible with the weapon slot.
-- **Equipaggiamento:** inspect the weapon slot, replace the equipped weapon without losing the previous one, and return the equipped item to the inventory.
-- **Raccolta:** simulate collecting healing potions and a training sword.
-- **Salvataggio:** save and reload the inventory and weapon slot locally.
+- **Equipaggiamento:** inspect the equipped weapon and its description, replace it without losing the previous one, and return it to the inventory.
+- **Laboratorio:** test-only controls to simulate collecting healing potions and a training sword, plus save/reload the local lab state. These controls are deliberately separated from the two inventory/equipment sections and are not intended to ship as game menu features.
 
 The same inventory logic and menu are intended for Steam on PC and Android APK, both in landscape. Buttons have touch-sized targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration or platform export presets.
 
