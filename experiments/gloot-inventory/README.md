@@ -39,7 +39,7 @@ The experiment now uses a navigable menu instead of a single debug-button panel.
 
 The same menu is being designed for Android landscape and Steam/PC. Buttons have touch-sized targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses the standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration.
 
-On startup the scene also runs regression checks for item creation, stack size, splitting, automatic stack merging, JSON serialization/deserialization, and equipment slot behavior. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the scene also runs regression checks for item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, and weapon-slot serialization/restoration. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
