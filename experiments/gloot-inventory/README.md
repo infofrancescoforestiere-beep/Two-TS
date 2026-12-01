@@ -36,7 +36,7 @@ Run the main scene and use the buttons to:
 - collect, equip and unequip a training sword;
 - save and reload the inventory and weapon slot.
 
-On startup the scene also runs regression checks for item creation, stack size, splitting, JSON serialization/deserialization, and equipment slot behavior. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the scene also runs regression checks for item creation, stack size, splitting, automatic stack merging, JSON serialization/deserialization, and equipment slot behavior. Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
