@@ -18,6 +18,8 @@ func _ready() -> void:
 	_run_regression_checks()
 	_create_live_inventory()
 	_refresh_inventory()
+	if DisplayServer.get_name() == "headless":
+		call_deferred("_exit_after_headless_checks")
 
 
 func _build_interface() -> void:
@@ -118,6 +120,15 @@ func _run_regression_checks() -> void:
 			_check("Pila originale ridotta a 3", potion.get_stack_size() == 3)
 			_check("Nuova pila da 2", split.get_stack_size() == 2)
 
+	var extra_potion := test_inventory.create_item("consumables/potion")
+	var merge_ok := test_inventory.add_item_automerge(extra_potion)
+	_check("Fusione automatica delle pile", merge_ok)
+	var potion_total := 0
+	for stack in test_inventory.get_items():
+		if stack.get_title() == "Pozione curativa":
+			potion_total += stack.get_stack_size()
+	_check("Quantità conservata dopo la fusione", potion_total == 10)
+
 	var serialized_text := JSON.stringify(test_inventory.serialize())
 	var parsed_save := JSON.new()
 	var parse_result := parsed_save.parse(serialized_text)
@@ -153,6 +164,15 @@ func _run_regression_checks() -> void:
 	test_slot.free()
 	restored.free()
 	test_inventory.free()
+
+
+func _exit_after_headless_checks() -> void:
+	var has_failures := false
+	for result in test_results:
+		if result.begins_with("[FAIL]"):
+			has_failures = true
+			break
+	get_tree().quit(1 if has_failures else 0)
 
 
 func _check(description: String, passed: bool) -> void:
