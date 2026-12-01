@@ -8,6 +8,8 @@ var inventory: Inventory
 var weapon_slot: ItemSlot
 var menu_root: MarginContainer
 var home_screen: CenterContainer
+var home_open_button: Button
+var close_button: Button
 var tabs: TabContainer
 var inventory_list: VBoxContainer
 var details_title: Label
@@ -54,8 +56,8 @@ func _build_interface() -> void:
 	home_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	home_panel.add_child(home_hint)
 
-	var open_button := _add_button(home_panel, "Apri inventario", _open_inventory_menu)
-	open_button.custom_minimum_size = Vector2(0, 60)
+	home_open_button = _add_button(home_panel, "Apri inventario", _open_inventory_menu)
+	home_open_button.custom_minimum_size = Vector2(0, 60)
 
 	menu_root = MarginContainer.new()
 	menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -85,7 +87,7 @@ func _build_interface() -> void:
 	platform_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header.add_child(platform_hint)
 
-	var close_button := _add_button(header, "Chiudi", _close_inventory_menu)
+	close_button = _add_button(header, "Chiudi", _close_inventory_menu)
 	close_button.custom_minimum_size = Vector2(112, 54)
 
 	var help := Label.new()
@@ -117,11 +119,13 @@ func _open_inventory_menu() -> void:
 	home_screen.hide()
 	menu_root.show()
 	tabs.current_tab = 0
+	close_button.grab_focus()
 
 
 func _close_inventory_menu() -> void:
 	menu_root.hide()
 	home_screen.show()
+	home_open_button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
