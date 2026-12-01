@@ -20,7 +20,7 @@ Clone the public repository including submodules:
 git clone --recurse-submodules --branch experiment/gloot-inventory https://github.com/infofrancescoforestiere-beep/Two-TS.git
 ```
 
-Then open `experiments/gloot-inventory/project.godot` with Godot 4.4.1. The lab uses a 960×540 base viewport, landscape handheld orientation, `canvas_items` stretching, and an expanding aspect ratio as the starting point for the shared landscape UI. Main menu controls use 64–68 logical units of height to give touch interaction more room while remaining focusable on PC. These are Godot 4.4 project settings; the final game still needs resolution and device testing on its target hardware. See the [Godot 4.4 ProjectSettings reference](https://docs.godotengine.org/en/4.4/classes/class_projectsettings.html) and [multiple resolutions guide](https://docs.godotengine.org/en/4.4/tutorials/rendering/multiple_resolutions.html).
+Then open `experiments/gloot-inventory/project.godot` with Godot 4.4.1. The lab uses a 960×540 base viewport, landscape handheld orientation, `canvas_items` stretching, and an expanding aspect ratio as the starting point for the shared landscape UI. Main menu controls use 64–72 logical units of height to give touch interaction more room while remaining focusable on PC. These are Godot 4.4 project settings; the final game still needs resolution and device testing on its target hardware. See the [Godot 4.4 ProjectSettings reference](https://docs.godotengine.org/en/4.4/classes/class_projectsettings.html) and [multiple resolutions guide](https://docs.godotengine.org/en/4.4/tutorials/rendering/multiple_resolutions.html).
 
 If the repository is already cloned, initialize the GLoot submodule:
 
