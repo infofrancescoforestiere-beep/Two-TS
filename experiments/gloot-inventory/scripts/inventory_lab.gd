@@ -406,10 +406,13 @@ func _run_regression_checks() -> void:
 	add_child(test_slot)
 	_check("Slot arma rifiuta la pozione", potion != null and not _can_equip_weapon(potion))
 	var sword := test_inventory.create_and_add_item("equipment/training_sword")
-	var equipped := sword != null and _can_equip_weapon(sword) and test_slot.equip(sword)
+	var equipped := sword != null and _equip_item_in_weapon_slot(test_inventory, test_slot, sword)
 	_check("Equipaggiamento oggetto", equipped)
 	_check("Oggetto rimosso dall'inventario", sword != null and not test_inventory.has_item(sword))
 	_check("Oggetto presente nello slot", test_slot.get_item() == sword)
+	var replacement_sword := test_inventory.create_and_add_item("equipment/training_sword")
+	var replaced := replacement_sword != null and _equip_item_in_weapon_slot(test_inventory, test_slot, replacement_sword)
+	_check("Sostituzione arma senza perdere quella precedente", replaced and test_inventory.has_item(sword) and test_slot.get_item() == replacement_sword)
 	var slot_snapshot := test_slot.serialize()
 	var slot_round_trip_ok := false
 	if slot_snapshot.has("item"):
@@ -425,7 +428,7 @@ func _run_regression_checks() -> void:
 	_check("Salvataggio e ripristino dello slot arma", slot_round_trip_ok)
 	var unequipped := test_slot.clear()
 	_check("Rimozione dallo slot", unequipped)
-	_check("Oggetto liberato dallo slot", sword != null and sword.get_inventory() == null)
+	_check("Oggetto liberato dallo slot", replacement_sword != null and replacement_sword.get_inventory() == null)
 
 	print("=== TWO / GLoot regression checks ===")
 	for result in test_results:
@@ -511,12 +514,34 @@ func _on_equip_selected() -> void:
 		_push_status("Solo gli oggetti compatibili con lo slot arma possono essere equipaggiati.")
 		return
 	var item_title := selected_item.get_title()
-	if weapon_slot.equip(selected_item):
+	if _equip_item_in_weapon_slot(inventory, weapon_slot, selected_item):
 		selected_item = null
+		selected_item_button = null
 		_push_status(item_title + " equipaggiato nello slot arma.")
 	else:
-		_push_status("Questo oggetto non può essere inserito nello slot arma.")
+		_push_status("Equipaggiamento non riuscito: l'arma precedente è stata conservata.")
 	_refresh_inventory()
+
+
+func _equip_item_in_weapon_slot(target_inventory: Inventory, target_slot: ItemSlot, item: InventoryItem) -> bool:
+	if not _can_equip_weapon(item):
+		return false
+
+	var previous_item := target_slot.get_item()
+	if previous_item != null:
+		if not target_slot.clear():
+			return false
+		if not target_inventory.add_item(previous_item):
+			target_slot.equip(previous_item)
+			return false
+
+	if target_slot.equip(item):
+		return true
+
+	if previous_item != null:
+		target_inventory.remove_item(previous_item)
+		target_slot.equip(previous_item)
+	return false
 
 
 func _on_add_potion() -> void:
