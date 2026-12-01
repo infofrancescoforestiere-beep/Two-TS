@@ -105,7 +105,7 @@ func _build_interface() -> void:
 	var navigation := HBoxContainer.new()
 	navigation.add_theme_constant_override("separation", 6)
 	column.add_child(navigation)
-	var navigation_labels := ["Zaino", "Equipaggiamento", "Raccolta", "Salvataggio"]
+	var navigation_labels := ["Zaino", "Equipaggiamento", "Laboratorio"]
 	for index in range(navigation_labels.size()):
 		var nav_button := _add_button(navigation, navigation_labels[index], Callable(self, "_switch_tab").bind(index))
 		nav_button.custom_minimum_size = Vector2(0, 64)
@@ -121,8 +121,7 @@ func _build_interface() -> void:
 
 	_build_inventory_tab()
 	_build_equipment_tab()
-	_build_pickup_tab()
-	_build_save_tab()
+	_build_lab_tab()
 
 	status_view = Label.new()
 	status_view.custom_minimum_size = Vector2(0, 30)
@@ -291,43 +290,40 @@ func _build_equipment_tab() -> void:
 	unequip_button.disabled = true
 
 
-func _build_pickup_tab() -> void:
+func _build_lab_tab() -> void:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 12)
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_child(page)
-	tabs.set_tab_title(tabs.get_tab_count() - 1, "Raccolta")
+	tabs.set_tab_title(tabs.get_tab_count() - 1, "Laboratorio")
 
 	var heading := Label.new()
-	heading.text = "Oggetti di prova"
+	heading.text = "Strumenti di prova — non fanno parte del menu finale"
 	heading.add_theme_font_size_override("font_size", 22)
 	page.add_child(heading)
 
-	var explanation := Label.new()
-	explanation.text = "Questi pulsanti simulano la raccolta durante una run. Le pozioni possono formare pile; la spada può essere equipaggiata nello slot arma."
-	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	page.add_child(explanation)
+	var pickup_heading := Label.new()
+	pickup_heading.text = "Raccolta simulata"
+	pickup_heading.add_theme_font_size_override("font_size", 18)
+	page.add_child(pickup_heading)
+
+	var pickup_explanation := Label.new()
+	pickup_explanation.text = "Simula la raccolta degli oggetti durante una run, senza dover avviare il dungeon."
+	pickup_explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(pickup_explanation)
 
 	_add_button(page, "Raccogli 5 pozioni curative", _on_add_potion)
 	_add_button(page, "Raccogli spada da allenamento", _on_add_sword)
 
+	var save_heading := Label.new()
+	save_heading.text = "Persistenza di prova"
+	save_heading.add_theme_font_size_override("font_size", 18)
+	page.add_child(save_heading)
 
-func _build_save_tab() -> void:
-	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 12)
-	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.add_child(page)
-	tabs.set_tab_title(tabs.get_tab_count() - 1, "Salvataggio")
-
-	var heading := Label.new()
-	heading.text = "Salvataggio locale"
-	heading.add_theme_font_size_override("font_size", 22)
-	page.add_child(heading)
-
-	var explanation := Label.new()
-	explanation.text = "Salva o ripristina lo zaino e lo slot arma sul dispositivo. Il file di prova è separato dai dati del gioco ufficiale."
-	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	page.add_child(explanation)
+	var save_explanation := Label.new()
+	save_explanation.text = "Salva o ripristina lo stato del laboratorio in un file locale user://, separato dai salvataggi del gioco."
+	save_explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(save_explanation)
 
 	_add_button(page, "Salva inventario", _on_save)
 	_add_button(page, "Carica inventario", _on_load)
