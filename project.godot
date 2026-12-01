@@ -6,3 +6,8 @@ run/main_scene="res://scenes/tutorial_slime.tscn"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
+
+[layer_names]
+2d_physics/layer_1="Environment"
+2d_physics/layer_2="Enemies"
+2d_physics/layer_3="Enemy-only door blockers"
