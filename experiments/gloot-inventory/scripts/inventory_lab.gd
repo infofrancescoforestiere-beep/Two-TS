@@ -279,6 +279,52 @@ func _run_regression_checks() -> void:
 	_check("Rimozione dallo slot", unequipped)
 	_check("Oggetto liberato dallo slot", replacement_sword != null and replacement_sword.get_inventory() == null)
 
+
+	var returned_to_test_inventory := test_inventory.add_item(replacement_sword)
+	_check("Arma di prova nuovamente disponibile nello zaino", returned_to_test_inventory)
+
+	var ui_menu := INVENTORY_MENU_SCENE.instantiate() as InventoryMenu
+	add_child(ui_menu)
+	ui_menu.configure(test_inventory, test_slot)
+	ui_menu.open_menu()
+	_check("Apertura del menu inventario", ui_menu.visible)
+	_check("Menu con sezioni Zaino ed Equipaggiamento", ui_menu.tabs.get_tab_count() == 2)
+
+	ui_menu._switch_tab(1)
+	_check("Navigazione alla sezione Equipaggiamento", ui_menu.tabs.current_tab == 1)
+	ui_menu._switch_tab(0)
+	_check("Ritorno alla sezione Zaino", ui_menu.tabs.current_tab == 0)
+
+	var ui_stack_item: InventoryItem = null
+	for candidate in test_inventory.get_items():
+		if candidate.get_stack_size() > 1:
+			ui_stack_item = candidate
+			break
+	var ui_stack_selection := Button.new()
+	ui_stack_selection.toggle_mode = true
+	if ui_stack_item != null:
+		ui_menu._on_select_item(ui_stack_item, ui_stack_selection)
+	_check("Selezione oggetto e visualizzazione dettagli", ui_stack_item != null and ui_menu.details_title.text == ui_stack_item.get_title())
+	var item_count_before_ui_split := test_inventory.get_item_count()
+	if ui_stack_item != null:
+		ui_menu._on_split_selected()
+	var ui_split_item := ui_menu.selected_item
+	_check("Divisione pila tramite il menu", ui_stack_item != null and test_inventory.get_item_count() == item_count_before_ui_split + 1 and ui_split_item != null and test_inventory.has_item(ui_split_item))
+	ui_stack_selection.free()
+
+	var ui_weapon_selection := Button.new()
+	ui_weapon_selection.toggle_mode = true
+	ui_menu._on_select_item(replacement_sword, ui_weapon_selection)
+	ui_menu._on_equip_selected()
+	_check("Equipaggiamento tramite il menu", test_slot.get_item() == replacement_sword and not test_inventory.has_item(replacement_sword))
+	ui_menu._on_unequip_weapon()
+	_check("Rimozione arma tramite il menu", test_slot.get_item() == null and test_inventory.has_item(replacement_sword))
+	ui_weapon_selection.free()
+
+	ui_menu.close_menu()
+	_check("Chiusura del menu inventario", not ui_menu.visible)
+	ui_menu.free()
+
 	print("=== TWO / GLoot regression checks ===")
 	for result in test_results:
 		print(result)
