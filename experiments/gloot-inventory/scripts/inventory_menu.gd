@@ -20,6 +20,7 @@ var equip_button: Button
 var equipment_label: Label
 var equipment_description: Label
 var unequip_button: Button
+var status_view: Label
 var selected_item: InventoryItem
 var selected_item_button: Button
 
@@ -98,6 +99,11 @@ func _build_interface() -> void:
 
 	_build_inventory_tab()
 	_build_equipment_tab()
+	status_view = Label.new()
+	status_view.custom_minimum_size = Vector2(0, 36)
+	status_view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_view.text = "Inventario pronto."
+	column.add_child(status_view)
 	tabs.current_tab = 0
 	tabs.tab_changed.connect(_on_tab_changed)
 	_refresh_tab_navigation()
@@ -289,23 +295,32 @@ func _refresh_split_controls() -> void:
 
 func _on_split_selected() -> void:
 	if selected_item == null or selected_item.get_stack_size() < 2:
+		_push_status("Seleziona una pila con almeno due oggetti.")
 		return
 	var amount := int(split_amount.value)
 	if amount < 1 or amount >= selected_item.get_stack_size():
+		_push_status("La quantità da dividere deve essere inferiore alla pila.")
 		return
 	var split := inventory.split_stack(selected_item, amount)
 	if split == null:
+		_push_status("Divisione della pila non riuscita.")
 		return
 	selected_item = split
+	_push_status("Pila divisa: nuova pila da %d." % amount)
 	refresh_view()
 
 
 func _on_equip_selected() -> void:
 	if selected_item == null or not can_equip_weapon(selected_item):
+		_push_status("Questo oggetto non è compatibile con lo slot arma.")
 		return
+	var item_title := selected_item.get_title()
 	if equip_item_into_weapon_slot(inventory, weapon_slot, selected_item):
 		selected_item = null
 		selected_item_button = null
+		_push_status(item_title + " equipaggiato.")
+	else:
+		_push_status("Equipaggiamento non riuscito: l'arma precedente è stata conservata.")
 	refresh_view()
 
 
@@ -339,8 +354,11 @@ func _on_unequip_weapon() -> void:
 	if equipped == null:
 		return
 	if weapon_slot.clear():
-		if not inventory.add_item(equipped):
+		if inventory.add_item(equipped):
+			_push_status("Arma rimossa e restituita allo zaino.")
+		else:
 			weapon_slot.equip(equipped)
+			_push_status("Restituzione non riuscita: l'arma è rimasta equipaggiata.")
 	refresh_view()
 
 
@@ -399,6 +417,11 @@ func _refresh_details() -> void:
 	_refresh_split_controls()
 	split_button.disabled = stack_size < 2
 	equip_button.disabled = not can_equip_weapon(selected_item)
+
+
+func _push_status(message: String) -> void:
+	if status_view != null:
+		status_view.text = message
 
 
 func _refresh_equipment() -> void:
