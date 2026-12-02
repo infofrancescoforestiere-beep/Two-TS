@@ -1,0 +1,30 @@
+name: Destructible Obstacles Lab
+
+on:
+  push:
+    branches:
+      - experiment/destructible-obstacles
+    paths:
+      - "experiments/destructible-obstacles/**"
+      - ".github/workflows/destructible-obstacles.yml"
+  pull_request:
+    paths:
+      - "experiments/destructible-obstacles/**"
+      - ".github/workflows/destructible-obstacles.yml"
+  workflow_dispatch:
+
+jobs:
+  headless-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.4.1
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q Godot_v4.4.1-stable_linux.x86_64.zip -d godot-bin
+          chmod +x godot-bin/Godot_v4.4.1-stable_linux.x86_64
+          echo "$PWD/godot-bin" >> "$GITHUB_PATH"
+          echo "GODOT_BIN=$PWD/godot-bin/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Run regression checks
+        run: "$GODOT_BIN" --headless --path experiments/destructible-obstacles --script res://tests/run_tests.gd"
