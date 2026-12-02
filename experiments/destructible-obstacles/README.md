@@ -17,7 +17,7 @@ Isolated Godot 4.4.1 experiment for bomb explosions and destructible dungeon pro
 
 ## Player damage
 
-- A standard explosion deals 1 full heart to the player.
+- A player caught in a standard explosion's blast footprint receives 1 full heart of damage.
 - An explosion-immune character receives 0 explosion damage. The caller supplies the immunity flag; the prototype does not hard-code class identifiers. The Soldier is the currently specified immune class.
 
 ## Optional status-effect descriptors
