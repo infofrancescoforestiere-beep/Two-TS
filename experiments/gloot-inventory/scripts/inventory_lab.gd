@@ -262,18 +262,15 @@ func _run_regression_checks() -> void:
 	_check("Sostituzione arma senza perdere quella precedente", replaced and test_inventory.has_item(sword) and test_slot.get_item() == replacement_sword)
 
 	var slot_snapshot := test_slot.serialize()
-	var slot_round_trip_ok := false
-	if slot_snapshot.has("item"):
-		var slot_item_copy := InventoryItem.new()
-		slot_round_trip_ok = slot_item_copy.deserialize(slot_snapshot["item"])
-		if slot_round_trip_ok:
-			slot_item_copy.protoset = protoset
-			var round_trip_slot := ItemSlot.new()
-			round_trip_slot.protoset = protoset
-			add_child(round_trip_slot)
-			slot_round_trip_ok = inventory_menu.equip_item_into_weapon_slot(test_inventory, round_trip_slot, slot_item_copy)
-			round_trip_slot.free()
-	_check("Salvataggio e ripristino dello slot arma", slot_round_trip_ok)
+	var round_trip_slot := ItemSlot.new()
+	round_trip_slot.name = "RoundTripWeaponSlot"
+	round_trip_slot.protoset = protoset
+	add_child(round_trip_slot)
+	var slot_round_trip_ok := round_trip_slot.deserialize(slot_snapshot)
+	var restored_weapon := round_trip_slot.get_item()
+	_check("Deserializzazione effettiva dello slot arma", slot_round_trip_ok)
+	_check("Ripristino dell'identità dell'arma equipaggiata", restored_weapon != null and restored_weapon.get_title() == replacement_sword.get_title())
+	round_trip_slot.free()
 
 	var unequipped := test_slot.clear()
 	_check("Rimozione dallo slot", unequipped)
