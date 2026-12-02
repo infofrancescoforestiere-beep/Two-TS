@@ -1,8 +1,13 @@
 class_name ExplosionPattern
 extends Resource
 
-@export_range(2, 4, 1) var cardinal_radius: int = 3
+const StatusEffectScript = preload("res://scripts/explosion_status_effect.gd")
+
+@export_range(2, 5, 1) var cardinal_cells: int = 3
+@export_range(1, 2, 1) var diagonal_cells: int = 2
 @export_range(1, 99, 1) var damage: int = 1
+@export_range(0, 99, 1) var player_damage_hearts: int = 1
+@export var status_effects: Array[ExplosionStatusEffect] = []
 
 func get_affected_cells(
 	center: Vector2i,
@@ -20,26 +25,31 @@ func get_affected_cells(
 	var cardinal_directions: Array[Vector2i] = [
 		Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT
 	]
+	var cardinal_steps: int = maxi(0, clampi(cardinal_cells, 2, 5) - 1)
 	for direction in cardinal_directions:
-		for distance in range(1, clampi(cardinal_radius, 2, 4) + 1):
+		for distance in range(1, cardinal_steps + 1):
 			var target: Vector2i = center + direction * distance
 			if not room.has(target) or walls.has(target):
 				break
 			_add_unique(cells, seen, target)
 
+	var diagonal_steps: int = maxi(0, clampi(diagonal_cells, 1, 2) - 1)
 	for x in [-1, 1]:
 		for y in [-1, 1]:
-			var diagonal: Vector2i = center + Vector2i(x, y)
-			var horizontal_side: Vector2i = center + Vector2i(x, 0)
-			var vertical_side: Vector2i = center + Vector2i(0, y)
-			if not room.has(diagonal) or walls.has(diagonal):
-				continue
-			# Do not let the diagonal part of the blast slip around a wall corner.
-			if not room.has(horizontal_side) or walls.has(horizontal_side):
-				continue
-			if not room.has(vertical_side) or walls.has(vertical_side):
-				continue
-			_add_unique(cells, seen, diagonal)
+			var previous: Vector2i = center
+			for distance in range(1, diagonal_steps + 1):
+				var diagonal: Vector2i = center + Vector2i(x, y) * distance
+				var horizontal_side: Vector2i = previous + Vector2i(x, 0)
+				var vertical_side: Vector2i = previous + Vector2i(0, y)
+				if not room.has(diagonal) or walls.has(diagonal):
+					break
+				# Do not let a diagonal blast slip around a solid wall corner.
+				if not room.has(horizontal_side) or walls.has(horizontal_side):
+					break
+				if not room.has(vertical_side) or walls.has(vertical_side):
+					break
+				_add_unique(cells, seen, diagonal)
+				previous = diagonal
 	return cells
 
 
@@ -67,6 +77,36 @@ func detonate(
 			obstacle.receive_explosion(damage)
 			hit_obstacles.append(obstacle)
 	return hit_obstacles
+
+
+func get_player_damage_hearts(is_explosion_immune: bool = false) -> int:
+	if is_explosion_immune:
+		return 0
+	return player_damage_hearts
+
+
+func get_status_placements(
+	center: Vector2i,
+	room_cells: Array[Vector2i],
+	blocking_wall_cells: Array[Vector2i] = []
+) -> Array[Dictionary]:
+	var blast_cells: Array[Vector2i] = get_affected_cells(
+		center, room_cells, blocking_wall_cells
+	)
+	var placements: Array[Dictionary] = []
+	if blast_cells.is_empty():
+		return placements
+	for effect in status_effects:
+		if effect == null or effect.effect_id.is_empty():
+			continue
+		var target_cells: Array[Vector2i] = [center]
+		if effect.placement == StatusEffectScript.Placement.BLAST_FOOTPRINT:
+			target_cells = blast_cells.duplicate()
+		placements.append({
+			"effect_id": effect.effect_id,
+			"cells": target_cells
+		})
+	return placements
 
 
 func _to_set(cells: Array[Vector2i]) -> Dictionary:
