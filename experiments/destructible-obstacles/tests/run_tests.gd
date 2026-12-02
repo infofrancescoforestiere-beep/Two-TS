@@ -3,6 +3,7 @@ extends SceneTree
 const ObstacleScript = preload("res://scripts/destructible_obstacle.gd")
 const DoorScript = preload("res://scripts/destructible_door.gd")
 const ExplosionScript = preload("res://scripts/explosion_pattern.gd")
+const StatusEffectScript = preload("res://scripts/explosion_status_effect.gd")
 
 var checks: int = 0
 var failures: int = 0
@@ -13,8 +14,10 @@ func _initialize() -> void:
 func _run() -> void:
 	_test_default_one_hit_destroys_obstacle()
 	_test_two_consecutive_stones_both_destroy()
-	_test_diagonals_are_reached()
-	_test_cardinal_radius_is_configurable()
+	_test_diagonals_include_center_and_one_cell()
+	_test_diagonal_count_one_is_center_only()
+	_test_cardinal_count_includes_center()
+	_test_maximum_cardinal_count_reaches_four_cells()
 	_test_outside_radius_is_not_hit()
 	_test_multi_cell_obstacle_is_hit_once()
 	_test_high_hp_obstacle_needs_multiple_explosions()
@@ -23,6 +26,11 @@ func _run() -> void:
 	_test_solid_wall_blocks_blast()
 	_test_blast_stays_inside_room_or_corridor()
 	_test_wall_blocks_diagonal_corner_blast()
+	_test_player_takes_one_heart()
+	_test_soldier_is_immune_to_explosion_damage()
+	_test_status_can_target_center_only()
+	_test_status_can_target_full_blast_footprint()
+	_test_status_footprint_respects_walls_and_room_bounds()
 	print("Destructible obstacle checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -37,18 +45,32 @@ func _test_two_consecutive_stones_both_destroy() -> void:
 	var hit = _explosion().detonate(Vector2i.ZERO, [first, second], _room())
 	_expect(hit.size() == 2 and first.is_destroyed and second.is_destroyed, "consecutive destructible obstacles do not attenuate the blast")
 
-func _test_diagonals_are_reached() -> void:
+func _test_diagonals_include_center_and_one_cell() -> void:
+	var center = _obstacle(Vector2i.ZERO)
 	var diagonal = _obstacle(Vector2i(1, 1))
-	var outside_diagonal = _obstacle(Vector2i(2, 1))
-	var hit = _explosion().detonate(Vector2i.ZERO, [diagonal, outside_diagonal], _room())
-	_expect(hit.size() == 1 and diagonal.is_destroyed and not outside_diagonal.is_destroyed, "only the four immediate diagonal cells are reached")
+	var outside_diagonal = _obstacle(Vector2i(2, 2))
+	var hit = _explosion().detonate(Vector2i.ZERO, [center, diagonal, outside_diagonal], _room())
+	_expect(hit.size() == 2 and center.is_destroyed and diagonal.is_destroyed and not outside_diagonal.is_destroyed, "diagonal count two means center plus one cell on each diagonal ray")
 
-func _test_cardinal_radius_is_configurable() -> void:
+func _test_diagonal_count_one_is_center_only() -> void:
+	var diagonal = _obstacle(Vector2i(1, 1))
+	var explosion = _explosion()
+	explosion.diagonal_cells = 1
+	var affected = explosion.get_affected_cells(Vector2i.ZERO, _room())
+	_expect(not affected.has(Vector2i(1, 1)) and affected.has(Vector2i.ZERO), "diagonal count one includes only the shared center")
+
+func _test_cardinal_count_includes_center() -> void:
+	var center = _obstacle(Vector2i.ZERO)
 	var at_two = _obstacle(Vector2i(2, 0))
 	var at_three = _obstacle(Vector2i(3, 0))
+	var hit = _explosion(3).detonate(Vector2i.ZERO, [center, at_two, at_three], _room())
+	_expect(hit.size() == 2 and center.is_destroyed and at_two.is_destroyed and not at_three.is_destroyed, "cardinal count three means center plus two cells in each cardinal direction")
+
+func _test_maximum_cardinal_count_reaches_four_cells() -> void:
 	var at_four = _obstacle(Vector2i(4, 0))
-	_explosion(2).detonate(Vector2i.ZERO, [at_two, at_three, at_four], _room())
-	_expect(at_two.is_destroyed and not at_three.is_destroyed and not at_four.is_destroyed, "cardinal radius can be set to two cells")
+	var at_five = _obstacle(Vector2i(5, 0))
+	var hit = _explosion(5).detonate(Vector2i.ZERO, [at_four, at_five], _room())
+	_expect(hit.size() == 1 and at_four.is_destroyed and not at_five.is_destroyed, "maximum cardinal count five reaches four cells beyond the center")
 
 func _test_outside_radius_is_not_hit() -> void:
 	var outside = _obstacle(Vector2i(0, 4))
@@ -120,6 +142,42 @@ func _test_wall_blocks_diagonal_corner_blast() -> void:
 	)
 	_expect(hit.is_empty() and not diagonal.is_destroyed, "diagonal blast cannot slip around a solid wall corner")
 
+func _test_player_takes_one_heart() -> void:
+	_expect(_explosion().get_player_damage_hearts() == 1, "standard explosion deals one full heart to the player")
+
+func _test_soldier_is_immune_to_explosion_damage() -> void:
+	_expect(_explosion().get_player_damage_hearts(true) == 0, "an explosion-immune class such as the Soldier takes no explosion damage")
+
+func _test_status_can_target_center_only() -> void:
+	var explosion = _explosion()
+	var flame = StatusEffectScript.new()
+	flame.effect_id = &"fire"
+	flame.placement = StatusEffectScript.Placement.CENTER
+	explosion.status_effects.append(flame)
+	var placements = explosion.get_status_placements(Vector2i.ZERO, _room())
+	_expect(placements.size() == 1 and placements[0].effect_id == &"fire" and placements[0].cells == [Vector2i.ZERO], "a center-only status can describe a flame at the detonation cell")
+
+func _test_status_can_target_full_blast_footprint() -> void:
+	var explosion = _explosion()
+	var gas = StatusEffectScript.new()
+	gas.effect_id = &"gas"
+	gas.placement = StatusEffectScript.Placement.BLAST_FOOTPRINT
+	explosion.status_effects.append(gas)
+	var placements = explosion.get_status_placements(Vector2i.ZERO, _room())
+	var cells: Array[Vector2i] = placements[0].cells
+	_expect(placements.size() == 1 and cells.has(Vector2i.ZERO) and cells.has(Vector2i(2, 0)) and cells.has(Vector2i(1, 1)), "a gas-like status can describe the complete blast footprint")
+
+func _test_status_footprint_respects_walls_and_room_bounds() -> void:
+	var explosion = _explosion()
+	var gas = StatusEffectScript.new()
+	gas.effect_id = &"gas"
+	gas.placement = StatusEffectScript.Placement.BLAST_FOOTPRINT
+	explosion.status_effects.append(gas)
+	var room_cells: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 0), Vector2i(2, 0)]
+	var placements = explosion.get_status_placements(Vector2i.ZERO, room_cells, [Vector2i(2, 0)])
+	var cells: Array[Vector2i] = placements[0].cells
+	_expect(cells.has(Vector2i(1, 0)) and not cells.has(Vector2i(2, 0)), "status coverage uses the same wall and room boundaries as the blast")
+
 func _obstacle(cell: Vector2i, kind: int = ObstacleScript.Kind.OTHER) -> DestructibleObstacle:
 	var obstacle = ObstacleScript.new()
 	obstacle.cell_position = cell
@@ -128,9 +186,9 @@ func _obstacle(cell: Vector2i, kind: int = ObstacleScript.Kind.OTHER) -> Destruc
 	obstacle._ready()
 	return obstacle
 
-func _explosion(radius: int = 3) -> ExplosionPattern:
+func _explosion(cardinal_count: int = 3) -> ExplosionPattern:
 	var explosion = ExplosionScript.new()
-	explosion.cardinal_radius = radius
+	explosion.cardinal_cells = cardinal_count
 	return explosion
 
 func _room() -> Array[Vector2i]:
