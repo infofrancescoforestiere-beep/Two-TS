@@ -1,5 +1,5 @@
 class_name ExplosionPattern
-extends RefCounted
+extends Resource
 
 @export_range(2, 4, 1) var cardinal_radius: int = 3
 @export_range(1, 99, 1) var damage: int = 1
