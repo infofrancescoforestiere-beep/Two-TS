@@ -26,5 +26,7 @@ jobs:
           chmod +x godot-bin/Godot_v4.4.1-stable_linux.x86_64
           echo "$PWD/godot-bin" >> "$GITHUB_PATH"
           echo "GODOT_BIN=$PWD/godot-bin/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Import and scan Godot project
+        run: "$GODOT_BIN" --headless --editor --path experiments/destructible-obstacles --quit
       - name: Run regression checks
         run: "$GODOT_BIN" --headless --path experiments/destructible-obstacles --script res://tests/run_tests.gd"
