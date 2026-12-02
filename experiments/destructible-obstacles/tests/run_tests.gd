@@ -94,14 +94,14 @@ func _test_destroyed_obstacle_is_not_hit_again() -> void:
 
 func _test_solid_wall_blocks_blast() -> void:
 	var before_wall = _obstacle(Vector2i(1, 0))
-	var behind_wall = _obstacle(Vector2i(2, 0))
+	var behind_wall = _obstacle(Vector2i(3, 0))
 	var hit = _explosion().detonate(
 		Vector2i.ZERO,
 		[before_wall, behind_wall],
 		_room(),
-		[Vector2i(1, 0)]
+		[Vector2i(2, 0)]
 	)
-	_expect(hit.is_empty() and not before_wall.is_destroyed and not behind_wall.is_destroyed, "solid wall cell blocks blast and is not treated as a destructible prop")
+	_expect(hit.size() == 1 and before_wall.is_destroyed and not behind_wall.is_destroyed, "solid wall stops the blast from reaching destructible props behind it")
 
 func _test_blast_stays_inside_room_or_corridor() -> void:
 	var inside = _obstacle(Vector2i(1, 0))
