@@ -97,7 +97,7 @@ func get_status_placements(
 	if blast_cells.is_empty():
 		return placements
 	for effect in status_effects:
-		if effect == null or effect.effect_id.is_empty():
+		if effect == null or effect.effect_id == &"":
 			continue
 		var target_cells: Array[Vector2i] = [center]
 		if effect.placement == StatusEffectScript.Placement.BLAST_FOOTPRINT:
