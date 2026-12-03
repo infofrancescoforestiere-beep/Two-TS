@@ -1,6 +1,6 @@
 # TWO — Destructible Obstacles Lab
 
-Isolated Godot 4.4.1 experiment for bomb explosions and destructible dungeon props.
+Isolated Godot 4.4.1 experiment for bomb explosions, chained explosive charges and destructible dungeon props.
 
 ## Current rules
 
@@ -14,6 +14,14 @@ Isolated Godot 4.4.1 experiment for bomb explosions and destructible dungeon pro
 - Durability is configurable per obstacle, allowing future props to require multiple explosions.
 - Multi-cell props are hit once per detonation even if several occupied cells overlap the blast.
 - Rocks, vases, skulls, furniture, doors, and other destructible props share the same base class. A destructible door stops blocking passage when destroyed.
+
+## Chain reactions
+
+- An explosive charge is triggered when its grid cell is reached by another charge's blast.
+- A triggered charge uses its own configured explosion pattern; its blast can trigger further charges.
+- Each charge detonates at most once in a chain, even if several blasts reach it.
+- Solid walls and the supplied room/corridor cell set also limit chain propagation.
+- The chain method returns the charges that actually detonated. Fuse timing, visuals, sound and in-game bomb placement remain outside this mechanics component.
 
 ## Player damage
 
@@ -33,6 +41,7 @@ Isolated Godot 4.4.1 experiment for bomb explosions and destructible dungeon pro
 ## API
 
 - `ExplosionPattern.detonate(center, obstacles, room_cells, blocking_wall_cells)` applies obstacle damage and returns hit obstacles.
+- `ExplosionPattern.detonate_chain(starting_charge, charges, obstacles, room_cells, blocking_wall_cells)` resolves a full chain reaction and returns the charges detonated.
 - `ExplosionPattern.get_affected_cells(center, room_cells, blocking_wall_cells)` returns the grid footprint.
 - `ExplosionPattern.get_player_damage_hearts(is_explosion_immune)` returns the configured heart damage amount for a target already known to be caught in the blast.
 - `ExplosionPattern.get_player_damage_hearts_at(player_cell, center, room_cells, blocking_wall_cells, is_explosion_immune)` returns damage only when the player's cell is actually reached by the explosion.
@@ -42,9 +51,10 @@ Isolated Godot 4.4.1 experiment for bomb explosions and destructible dungeon pro
 
 - `scripts/destructible_obstacle.gd`: shared obstacle state, footprint, HP and destruction signal.
 - `scripts/destructible_door.gd`: door specialization; destruction clears its passage-blocking state.
-- `scripts/explosion_pattern.gd`: blast footprint, player contact damage query, status placement descriptors, room confinement and wall occlusion.
+- `scripts/explosive_charge.gd`: reusable charge state and one-shot detonation signal.
+- `scripts/explosion_pattern.gd`: blast footprint, chain resolution, player contact damage query, status placement descriptors, room confinement and wall occlusion.
 - `scripts/explosion_status_effect.gd`: reusable status-effect descriptor resource.
-- `tests/run_tests.gd`: 27 regression assertions covering obstacle damage, blast geometry, walls, room boundaries, doors, player contact damage, Soldier immunity and status placement.
+- `tests/run_tests.gd`: 32 regression assertions covering obstacle damage, blast geometry, walls, room boundaries, doors, player contact damage, Soldier immunity, chain reactions and status placement.
 
 ## Run tests
 
@@ -59,9 +69,9 @@ The dedicated GitHub Actions workflow installs Godot 4.4.1, scans the project, r
 ## Latest verified run
 
 - Godot: 4.4.1 stable.
-- Regression result: **27 checks, 0 assertion failures**.
-- The run also completed without GDScript runtime errors or resource-leak warnings.
-- Evidence: [GitHub Actions run #4](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47058773521), commit `1775c19ee5474ffa91c6d0684a65884f716035d3`.
+- Regression result: **32 checks, 0 assertion failures**.
+- The run completed without GDScript runtime errors or resource-leak warnings.
+- Evidence: [GitHub Actions run #14](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47059220527), commit `9e32bb57513dd97cf6203fdbdcc1dec2c64f9253`.
 
 ## Explicitly not decided / not implemented
 
