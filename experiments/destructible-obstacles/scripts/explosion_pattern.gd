@@ -85,6 +85,23 @@ func get_player_damage_hearts(is_explosion_immune: bool = false) -> int:
 	return player_damage_hearts
 
 
+func get_player_damage_hearts_at(
+	player_cell: Vector2i,
+	center: Vector2i,
+	room_cells: Array[Vector2i],
+	blocking_wall_cells: Array[Vector2i] = [],
+	is_explosion_immune: bool = false
+) -> int:
+	if is_explosion_immune:
+		return 0
+	var blast_cells: Array[Vector2i] = get_affected_cells(
+		center, room_cells, blocking_wall_cells
+	)
+	if not blast_cells.has(player_cell):
+		return 0
+	return player_damage_hearts
+
+
 func get_status_placements(
 	center: Vector2i,
 	room_cells: Array[Vector2i],
