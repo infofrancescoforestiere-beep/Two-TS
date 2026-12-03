@@ -8,6 +8,7 @@ var module_title: Label
 var module_description: Label
 var module_status: Label
 var module_source: Label
+var launch_button: Button
 var selected_module_id: String = ""
 
 
@@ -81,6 +82,7 @@ func _build_interface() -> void:
 	column.add_child(module_panel)
 
 	var panel_column := VBoxContainer.new()
+	panel_column.name = "ModuleDetails"
 	panel_column.add_theme_constant_override("separation", 16)
 	module_panel.add_child(panel_column)
 
@@ -107,6 +109,14 @@ func _build_interface() -> void:
 	module_source.add_theme_color_override("font_color", Color("#aebbd0"))
 	panel_column.add_child(module_source)
 
+	launch_button = Button.new()
+	launch_button.name = "LaunchModuleButton"
+	launch_button.text = "Apri modulo interattivo"
+	launch_button.custom_minimum_size = Vector2(0, 58)
+	launch_button.focus_mode = Control.FOCUS_ALL
+	launch_button.pressed.connect(_launch_selected_module)
+	panel_column.add_child(launch_button)
+
 	var back_button := Button.new()
 	back_button.name = "BackButton"
 	back_button.text = "Torna al menu"
@@ -122,9 +132,24 @@ func _open_module(module_data: Dictionary) -> void:
 	module_description.text = str(module_data.get("description", ""))
 	module_status.text = str(module_data.get("status", "Stato non definito"))
 	module_source.text = str(module_data.get("source", ""))
+	launch_button.visible = not str(module_data.get("scene_path", "")).is_empty()
 	module_list.hide()
 	module_panel.show()
-	module_panel.get_node("VBoxContainer/BackButton").grab_focus()
+	if launch_button.visible:
+		launch_button.grab_focus()
+	else:
+		module_panel.get_node("ModuleDetails/BackButton").grab_focus()
+
+
+func _launch_selected_module() -> void:
+	var module_data := ModuleCatalog.get_module(selected_module_id)
+	var scene_path := str(module_data.get("scene_path", ""))
+	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
+		module_status.text = "Scena del modulo non disponibile."
+		return
+	var error := get_tree().change_scene_to_file(scene_path)
+	if error != OK:
+		module_status.text = "Avvio del modulo non riuscito (codice %d)." % error
 
 
 func _return_to_menu() -> void:
