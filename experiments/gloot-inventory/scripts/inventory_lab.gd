@@ -213,6 +213,7 @@ func _run_regression_checks() -> void:
 
 	var potion := test_inventory.create_and_add_item("consumables_potion")
 	_check("Creazione pozione", potion != null)
+	_check("Prototipo pozione riconosciuto", potion != null and potion.get_title() == "Pozione curativa")
 	if potion != null:
 		_check("Quantità iniziale 5", potion.get_stack_size() == 5)
 		_check("Limite pila 10", potion.get_max_stack_size() == 10)
@@ -252,6 +253,7 @@ func _run_regression_checks() -> void:
 	_check("Slot arma rifiuta la pozione", potion != null and not inventory_menu.can_equip_weapon(potion))
 
 	var sword := test_inventory.create_and_add_item("equipment_training_sword")
+	_check("Prototipo arma e slot_type riconosciuti", sword != null and sword.get_title() == "Spada da allenamento" and str(sword.get_property("slot_type", "")) == "weapon")
 	var equipped := sword != null and inventory_menu.equip_item_into_weapon_slot(test_inventory, test_slot, sword)
 	_check("Equipaggiamento oggetto", equipped)
 	_check("Oggetto rimosso dall'inventario", sword != null and not test_inventory.has_item(sword))
