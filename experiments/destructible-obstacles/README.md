@@ -54,7 +54,7 @@ Isolated Godot 4.4.1 experiment for bomb explosions, chained explosive charges a
 - `scripts/explosive_charge.gd`: reusable charge state and one-shot detonation signal.
 - `scripts/explosion_pattern.gd`: blast footprint, chain resolution, player contact damage query, status placement descriptors, room confinement and wall occlusion.
 - `scripts/explosion_status_effect.gd`: reusable status-effect descriptor resource.
-- `tests/run_tests.gd`: 32 regression assertions covering obstacle damage, blast geometry, walls, room boundaries, doors, player contact damage, Soldier immunity, chain reactions and status placement.
+- `tests/run_tests.gd`: 38 regression assertions covering obstacle damage, blast geometry, walls, room boundaries, doors, player contact damage, Soldier immunity, chain reactions and status placement.
 
 ## Visual lab
 
@@ -66,7 +66,7 @@ Run the project normally in Godot 4.4.1 to open the interactive room.
 - R: reset the room and restore the three demonstration charges.
 - I: toggle the Soldier's explosion immunity.
 
-The room displays the blast footprint, destructible obstacles, a destructible door, a solid wall, the player marker and accumulated heart damage. The player starts inside the last charge's chained blast so the damage and immunity toggle can be inspected visually.
+The room displays the blast footprint, destructible obstacles, a destructible door, a solid wall, the player marker and accumulated heart damage. The player starts inside the last charge's chained blast so the damage and immunity toggle can be inspected visually. The automated integration checks exercise the same scene methods used by the interactive demo.
 
 ## Run tests
 
@@ -76,12 +76,12 @@ With Godot 4.4.1 installed:
 godot --headless --path experiments/destructible-obstacles --script res://tests/run_tests.gd
 ```
 
-The dedicated GitHub Actions workflow installs Godot 4.4.1, scans the project, runs the regression suite, and fails on GDScript runtime errors or a non-zero test result.
+The dedicated GitHub Actions workflow installs Godot 4.4.1, scans the project, launches the main scene as a startup smoke test, runs the regression suite, and fails on GDScript runtime errors or a non-zero test result. The suite also instantiates the visual lab and checks the real three-charge chain, player damage, reinforced prop damage, an untouched door, and Soldier immunity.
 
 ## Verification evidence
 
 - Godot: 4.4.1 stable.
-- Regression result: **32 checks, 0 assertion failures**.
+- Regression result: **38 checks, 0 assertion failures**.
 - The run completed without GDScript runtime errors or resource-leak warnings.
 - Evidence: [GitHub Actions run #16](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47059328532), commit `0d55dce178652fd8bca56c351c896ee7411b65ce`.
 
