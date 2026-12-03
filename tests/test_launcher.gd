@@ -14,7 +14,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var modules := ModuleCatalog.get_modules()
 	_expect(modules.size() == 2, "catalog exposes the two planned first modules")
-	_expect(ModuleCatalog.get_module("inventory").get("title", "") == "Inventario GLoot", "inventory module can be resolved by id")
+	var inventory_module := ModuleCatalog.get_module("inventory")
+	_expect(inventory_module.get("title", "") == "Inventario GLoot", "inventory module can be resolved by id")
+	_expect(ResourceLoader.exists(str(inventory_module.get("scene_path", ""))), "inventory module scene is registered and loadable")
 	var explosion_module := ModuleCatalog.get_module("explosions")
 	_expect(explosion_module.get("title", "") == "Esplosioni e ostacoli", "explosions module can be resolved by id")
 	_expect(ResourceLoader.exists(str(explosion_module.get("scene_path", ""))), "explosions module scene is registered and loadable")
@@ -33,7 +35,7 @@ func _run() -> void:
 		await process_frame
 		_expect(menu.selected_module_id == "inventory", "inventory entry opens the correct module panel")
 		_expect(menu.module_panel.visible and not menu.module_list.visible, "opening a module switches from menu to module panel")
-		_expect(not menu.launch_button.visible, "inventory launch remains disabled until its module is imported")
+		_expect(menu.launch_button.visible, "imported inventory module exposes its launch action")
 		menu._return_to_menu()
 		await process_frame
 		_expect(menu.module_list.visible and not menu.module_panel.visible, "back navigation returns to the main menu")
