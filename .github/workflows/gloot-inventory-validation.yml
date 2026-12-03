@@ -67,4 +67,4 @@ jobs:
           fi
           pass_count="$(grep -c "\[PASS\]" godot-inventory.log || true)"
           echo "GLoot regression checks passed: $pass_count"
-          test "$pass_count" -eq 32
+          test "$pass_count" -eq 35
