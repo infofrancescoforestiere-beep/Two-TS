@@ -1,6 +1,6 @@
 # TWO — Destructible Obstacles Lab
 
-Isolated Godot 4.4.1 experiment for bomb explosions, chained explosive charges and destructible dungeon props.
+Isolated Godot 4.4.1 experiment for bomb explosions, chained explosive charges and destructible dungeon props. It includes an interactive visual lab as the project's main scene.
 
 ## Current rules
 
@@ -55,6 +55,18 @@ Isolated Godot 4.4.1 experiment for bomb explosions, chained explosive charges a
 - `scripts/explosion_pattern.gd`: blast footprint, chain resolution, player contact damage query, status placement descriptors, room confinement and wall occlusion.
 - `scripts/explosion_status_effect.gd`: reusable status-effect descriptor resource.
 - `tests/run_tests.gd`: 32 regression assertions covering obstacle damage, blast geometry, walls, room boundaries, doors, player contact damage, Soldier immunity, chain reactions and status placement.
+
+## Visual lab
+
+Run the project normally in Godot 4.4.1 to open the interactive room.
+
+- Left click on an empty floor cell: place a charge.
+- Right click on an undetonated charge: remove it.
+- Space: detonate the first active charge and resolve its full chain reaction.
+- R: reset the room and restore the three demonstration charges.
+- I: toggle the Soldier's explosion immunity.
+
+The room displays the blast footprint, destructible obstacles, a destructible door, a solid wall, the player marker and accumulated heart damage. The player starts inside the last charge's chained blast so the damage and immunity toggle can be inspected visually.
 
 ## Run tests
 
