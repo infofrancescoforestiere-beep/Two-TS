@@ -383,16 +383,23 @@ func _on_unequip_slot(slot_type: String) -> void:
 	if not equipment_slots.has(slot_type):
 		return
 	var target_slot: ItemSlot = equipment_slots[slot_type]
-	var equipped := target_slot.get_item()
-	if equipped == null:
-		return
-	if target_slot.clear():
-		if inventory.add_item(equipped):
-			_push_status(_slot_display_name(slot_type) + " rimosso e restituito allo zaino.")
-		else:
-			target_slot.equip(equipped)
-			_push_status("Restituzione non riuscita: l'oggetto è rimasto equipaggiato.")
+	if unequip_item_from_slot(inventory, target_slot):
+		_push_status(_slot_display_name(slot_type) + " rimosso e restituito allo zaino.")
+	else:
+		_push_status("Restituzione non riuscita: l'oggetto è rimasto equipaggiato.")
 	refresh_view()
+
+
+func unequip_item_from_slot(target_inventory: Inventory, target_slot: ItemSlot) -> bool:
+	if target_slot == null:
+		return false
+	var equipped := target_slot.get_item()
+	if equipped == null or not target_slot.clear():
+		return false
+	if target_inventory.add_item(equipped):
+		return true
+	target_slot.equip(equipped)
+	return false
 
 
 func _find_compatible_slot_type(item: InventoryItem) -> String:
