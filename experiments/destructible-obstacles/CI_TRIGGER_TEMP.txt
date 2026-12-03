@@ -1,0 +1,1 @@
+Temporary trigger for the destructible-obstacles Godot 4.4.1 validation run. This file will be removed after the test.
