@@ -40,7 +40,7 @@ The experiment opens on a lab home screen. The actual inventory menu is now a se
 
 - Scene: `scenes/inventory_menu.tscn`
 - Script: `scripts/inventory_menu.gd` (`class_name InventoryMenu`)
-- The host supplies a GLoot `Inventory` and `ItemSlot` through `configure(inventory, weapon_slot)`.
+- The host supplies a GLoot `Inventory` and a dictionary of unlocked `ItemSlot` nodes through `configure_slots(inventory, slots_by_type)`. The older `configure(inventory, weapon_slot)` method remains as a compatibility wrapper.
 - The component exposes `open_menu()`, `close_menu()`, `refresh_view()`, and the `close_requested` signal so a tutorial, pause menu, or another host scene can control it without carrying the lab code.
 
 Example host integration (illustrative; not yet added to the private game):
@@ -53,16 +53,16 @@ menu.close_requested.connect(_on_inventory_menu_closed)
 menu.open_menu()
 ```
 
-The menu has two sections, both navigable with large buttons:
+The menu has two sections, both navigable with large buttons. The equipment section renders every slot supplied by the host; item `slot_type` is matched to the slot key, so the same add/remove logic works for weapon, body, legs, feet, head, gloves, ring, necklace, or future slots without hard-coding the slot list into the menu.
 
 - **Zaino:** select an item, inspect its description and quantity, choose how many units to split using the quantity field or large +/- buttons, and equip only items compatible with the weapon slot.
 - **Equipaggiamento:** inspect the equipped weapon and its description, replace it without losing the previous one, and return it to the inventory.
 
-The lab home screen keeps the test-only tools separate from the reusable menu: simulate collecting healing potions and a training sword, then save/reload the local lab state. These controls are not intended to ship as game menu features.
+The lab home screen keeps the test-only tools separate from the reusable menu: simulate collecting healing potions, a training sword and a training armor item, then save/reload the local lab state. Both weapon and body slots are exercised in the prototype. These controls are not intended to ship as game menu features.
 
 The same inventory logic and menu are intended for Steam on PC and Android APK, both in landscape. Buttons have larger touch targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration or platform export presets.
 
-On startup the lab runs **32 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the lab runs **35 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
@@ -73,7 +73,7 @@ godot --headless --path experiments/gloot-inventory --quit-after 2
 ## Scope and known limits
 
 - This is a standalone test scene, not the official tutorial scene or the private game project.
-- It tests one generic equipment slot. It does **not** yet implement TWO's class-specific slot rules, unlock conditions, or item compatibility rules.
+- It tests generic weapon and body slots using the same reusable slot operations. It does **not** yet implement TWO's class-specific slot unlock conditions or the game's final item compatibility catalogue.
 - The prototype data is deliberately small and illustrative; it is not the game's item catalog.
 - The menu is an integration prototype, not final game art or a final UI layout.
 - The dedicated GitHub Actions workflow initializes the pinned GLoot 3.0.1 submodule, prepares the runtime addon, imports the project with Godot 4.4.1, and runs all 32 regression checks headlessly.
