@@ -56,6 +56,13 @@ godot --headless --path experiments/destructible-obstacles --script res://tests/
 
 The dedicated GitHub Actions workflow installs Godot 4.4.1, scans the project, runs the regression suite, and fails on GDScript runtime errors or a non-zero test result.
 
+## Latest verified run
+
+- Godot: 4.4.1 stable.
+- Regression result: **27 checks, 0 assertion failures**.
+- The run also completed without GDScript runtime errors or resource-leak warnings.
+- Evidence: [GitHub Actions run #4](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47058773521), commit `1775c19ee5474ffa91c6d0684a65884f716035d3`.
+
 ## Explicitly not decided / not implemented
 
 - Bomb placement, fuse, animation, particles, sound, loot drops, and integration with player items.
