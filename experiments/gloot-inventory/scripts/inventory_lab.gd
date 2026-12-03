@@ -371,6 +371,15 @@ func _run_regression_checks() -> void:
 		ui_menu._on_equip_selected()
 	var body_equipped := armor != null and test_body_slot.get_item() == armor and not test_inventory.has_item(armor)
 	_check("Il menu indirizza l'armatura allo slot corpo", body_equipped)
+	_check("Lo slot corpo rifiuta un'arma", not ui_menu.can_equip_item(replacement_sword, "body"))
+	var body_snapshot := test_body_slot.serialize()
+	var round_trip_body_slot := ItemSlot.new()
+	round_trip_body_slot.name = "RoundTripBodySlot"
+	round_trip_body_slot.protoset = protoset
+	var body_round_trip_ok := restore_item_slot(round_trip_body_slot, body_snapshot, "body")
+	var restored_armor := round_trip_body_slot.get_item()
+	_check("Ripristino dell'armatura nello slot corpo", body_round_trip_ok and restored_armor != null and restored_armor.get_title() == "Armatura da allenamento")
+	round_trip_body_slot.free()
 	var body_unequipped := ui_menu.unequip_item_from_slot(test_inventory, test_body_slot)
 	_check("Rimozione dallo slot corpo", body_unequipped and test_body_slot.get_item() == null and test_inventory.has_item(armor))
 	ui_armor_selection.free()
