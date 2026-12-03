@@ -346,8 +346,12 @@ func equip_item_into_weapon_slot(target_inventory: Inventory, target_slot: ItemS
 	return false
 
 
+func can_equip_item(item: InventoryItem, expected_slot_type: String) -> bool:
+	return item != null and not expected_slot_type.is_empty() and str(item.get_property("slot_type", "")) == expected_slot_type
+
+
 func can_equip_weapon(item: InventoryItem) -> bool:
-	return item != null and str(item.get_property("slot_type", "")) == "weapon"
+	return can_equip_item(item, "weapon")
 
 
 func _on_unequip_weapon() -> void:
