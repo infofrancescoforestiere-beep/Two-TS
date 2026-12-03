@@ -36,6 +36,14 @@ jobs:
             echo "::error::Godot script errors occurred during project import"
             exit 1
           fi
+      - name: Launch visual lab smoke test
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path experiments/destructible-obstacles --quit-after 3 2>&1 | tee godot-scene-smoke.log
+          if grep -q "SCRIPT ERROR:" godot-scene-smoke.log; then
+            echo "::error::The visual lab scene failed during startup"
+            exit 1
+          fi
       - name: Run regression checks
         run: |
           set -o pipefail
