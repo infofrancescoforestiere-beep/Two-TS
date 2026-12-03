@@ -17,7 +17,7 @@ Un solo progetto Godot avviabile su PC, con menu centrale e moduli separati. La 
 
 ## Preparazione e avvio
 
-Clonare il branch includendo il submodule GLoot:
+Clonare il branch includendo il submodule GLoot. Su Windows, dopo aver installato Godot 4.4.1 e Git nel PATH, è sufficiente avviare `run_pc_suite.bat`: inizializza GLoot, prepara l'addon runtime e apre il launcher.
 
 ```bash
 git clone --recurse-submodules --branch TWO-PL https://github.com/infofrancescoforestiere-beep/Two-TS.git
