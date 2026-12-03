@@ -55,14 +55,14 @@ menu.open_menu()
 
 The menu has two sections, both navigable with large buttons. The equipment section renders every slot supplied by the host; item `slot_type` is matched to the slot key, so the same add/remove logic works for weapon, body, legs, feet, head, gloves, ring, necklace, or future slots without hard-coding the slot list into the menu.
 
-- **Zaino:** select an item, inspect its description and quantity, choose how many units to split using the quantity field or large +/- buttons, and equip only items compatible with the weapon slot.
+- **Zaino:** select an item, inspect its description and quantity, choose how many units to split using the quantity field or large +/- buttons, and equip items only when a matching unlocked slot is supplied by the host.
 - **Equipaggiamento:** inspect the equipped weapon and its description, replace it without losing the previous one, and return it to the inventory.
 
 The lab home screen keeps the test-only tools separate from the reusable menu: simulate collecting healing potions, a training sword and a training armor item, then save/reload the local lab state. Both weapon and body slots are exercised in the prototype. These controls are not intended to ship as game menu features.
 
 The same inventory logic and menu are intended for Steam on PC and Android APK, both in landscape. Buttons have larger touch targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration or platform export presets.
 
-On startup the lab runs **35 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the lab runs **37 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
@@ -76,6 +76,6 @@ godot --headless --path experiments/gloot-inventory --quit-after 2
 - It tests generic weapon and body slots using the same reusable slot operations. It does **not** yet implement TWO's class-specific slot unlock conditions or the game's final item compatibility catalogue.
 - The prototype data is deliberately small and illustrative; it is not the game's item catalog.
 - The menu is an integration prototype, not final game art or a final UI layout.
-- The dedicated GitHub Actions workflow initializes the pinned GLoot 3.0.1 submodule, prepares the runtime addon, imports the project with Godot 4.4.1, and runs all 32 regression checks headlessly.
+- The dedicated GitHub Actions workflow initializes the pinned GLoot 3.0.1 submodule, prepares the runtime addon, imports the project with Godot 4.4.1, and runs all 37 regression checks headlessly. GLoot 3.0.1 retains its prototype GDScript resource through its static class/cache lifecycle at process shutdown; the suite reports no failed assertions or GDScript runtime errors, but this upstream shutdown diagnostic remains recorded for follow-up.
 - The experiment is not approved for transfer into the private game repository.
 - CI verification covers the Godot 4.4.1 headless lab and its scripted interactions; manual visual verification and target-device checks on Windows/Steam and Android APK are still pending.
