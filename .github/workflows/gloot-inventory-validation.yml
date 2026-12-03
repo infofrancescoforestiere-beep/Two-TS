@@ -36,6 +36,15 @@ jobs:
           echo "GODOT_BIN=$PWD/godot-bin/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Show Godot version
         run: "$GODOT_BIN --version"
+      - name: Prepare the GLoot runtime addon
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path experiments/gloot-inventory --script res://tools/setup_gloot.gd 2>&1 | tee godot-setup.log
+          if grep -q "SCRIPT ERROR:" godot-setup.log; then
+            echo "::error::GLoot addon preparation failed"
+            exit 1
+          fi
+          grep -q "Prepared GLoot c687406b7b2b21e8967d60e1dc7303216a5f6fe2" godot-setup.log
       - name: Import and scan GLoot project
         run: |
           set -o pipefail
