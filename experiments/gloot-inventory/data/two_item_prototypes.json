@@ -15,5 +15,14 @@
     "max_stack_size": 1,
     "weight": 3,
     "category": "equipment"
+  },
+  "equipment_training_armor": {
+    "name": "Armatura da allenamento",
+    "description": "Protezione di prova per verificare la gestione degli slot generici.",
+    "slot_type": "body",
+    "stack_size": 1,
+    "max_stack_size": 1,
+    "weight": 4,
+    "category": "equipment"
   }
 }
