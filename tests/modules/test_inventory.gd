@@ -26,7 +26,9 @@ func _run() -> void:
 		for failure in failed_results:
 			push_error(failure)
 
-	lab.free()
+	lab.queue_free()
+	await process_frame
+	await process_frame
 	print("TWO-PL inventory runner checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
