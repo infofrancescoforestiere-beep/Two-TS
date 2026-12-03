@@ -5,6 +5,8 @@ signal close_requested
 
 var inventory: Inventory
 var weapon_slot: ItemSlot
+var equipment_slots: Dictionary = {}
+var equipment_list: VBoxContainer
 var tabs: TabContainer
 var tab_nav_buttons: Array[Button] = []
 var close_button: Button
@@ -31,8 +33,17 @@ func _ready() -> void:
 
 
 func configure(inventory_ref: Inventory, weapon_slot_ref: ItemSlot) -> void:
+	configure_slots(inventory_ref, {"weapon": weapon_slot_ref})
+
+
+func configure_slots(inventory_ref: Inventory, slots: Dictionary) -> void:
 	inventory = inventory_ref
-	weapon_slot = weapon_slot_ref
+	equipment_slots.clear()
+	for slot_type in slots.keys():
+		var slot = slots[slot_type]
+		if slot is ItemSlot:
+			equipment_slots[str(slot_type)] = slot
+	weapon_slot = equipment_slots.get("weapon", null)
 	refresh_view()
 
 
@@ -50,8 +61,11 @@ func close_menu() -> void:
 
 
 func refresh_view() -> void:
-	if not is_instance_valid(inventory) or not is_instance_valid(weapon_slot):
+	if not is_instance_valid(inventory):
 		return
+	for slot in equipment_slots.values():
+		if not is_instance_valid(slot):
+			return
 	_refresh_inventory()
 	_refresh_equipment()
 
@@ -216,18 +230,16 @@ func _build_equipment_tab() -> void:
 	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page.add_child(explanation)
 
-	equipment_label = Label.new()
-	equipment_label.text = "Slot arma: (vuoto)"
-	equipment_label.add_theme_font_size_override("font_size", 18)
-	page.add_child(equipment_label)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
 
-	equipment_description = Label.new()
-	equipment_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	page.add_child(equipment_description)
-
-	unequip_button = _add_button(page, "Rimuovi arma e riportala nello zaino", _on_unequip_weapon)
-	unequip_button.custom_minimum_size = Vector2(0, 64)
-	unequip_button.disabled = true
+	equipment_list = VBoxContainer.new()
+	equipment_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	equipment_list.add_theme_constant_override("separation", 8)
+	scroll.add_child(equipment_list)
 
 
 func _add_button(parent: Container, caption: String, callback: Callable) -> Button:
@@ -312,21 +324,26 @@ func _on_split_selected() -> void:
 
 
 func _on_equip_selected() -> void:
-	if selected_item == null or not can_equip_weapon(selected_item):
-		_push_status("Questo oggetto non è compatibile con lo slot arma.")
+	if selected_item == null:
+		_push_status("Seleziona un oggetto.")
 		return
+	var slot_type := _find_compatible_slot_type(selected_item)
+	if slot_type.is_empty():
+		_push_status("Nessuno slot sbloccato è compatibile con questo oggetto.")
+		return
+	var target_slot: ItemSlot = equipment_slots[slot_type]
 	var item_title := selected_item.get_title()
-	if equip_item_into_weapon_slot(inventory, weapon_slot, selected_item):
+	if equip_item_into_slot(inventory, target_slot, selected_item, slot_type):
 		selected_item = null
 		selected_item_button = null
-		_push_status(item_title + " equipaggiato.")
+		_push_status(item_title + " equipaggiato nello slot " + _slot_display_name(slot_type) + ".")
 	else:
-		_push_status("Equipaggiamento non riuscito: l'arma precedente è stata conservata.")
+		_push_status("Equipaggiamento non riuscito: l'oggetto precedente è stato conservato.")
 	refresh_view()
 
 
-func equip_item_into_weapon_slot(target_inventory: Inventory, target_slot: ItemSlot, item: InventoryItem) -> bool:
-	if not can_equip_weapon(item):
+func equip_item_into_slot(target_inventory: Inventory, target_slot: ItemSlot, item: InventoryItem, expected_slot_type: String) -> bool:
+	if not can_equip_item(item, expected_slot_type):
 		return false
 
 	var previous_item := target_slot.get_item()
@@ -346,6 +363,10 @@ func equip_item_into_weapon_slot(target_inventory: Inventory, target_slot: ItemS
 	return false
 
 
+func equip_item_into_weapon_slot(target_inventory: Inventory, target_slot: ItemSlot, item: InventoryItem) -> bool:
+	return equip_item_into_slot(target_inventory, target_slot, item, "weapon")
+
+
 func can_equip_item(item: InventoryItem, expected_slot_type: String) -> bool:
 	return item != null and not expected_slot_type.is_empty() and str(item.get_property("slot_type", "")) == expected_slot_type
 
@@ -355,16 +376,52 @@ func can_equip_weapon(item: InventoryItem) -> bool:
 
 
 func _on_unequip_weapon() -> void:
-	var equipped := weapon_slot.get_item()
+	_on_unequip_slot("weapon")
+
+
+func _on_unequip_slot(slot_type: String) -> void:
+	if not equipment_slots.has(slot_type):
+		return
+	var target_slot: ItemSlot = equipment_slots[slot_type]
+	var equipped := target_slot.get_item()
 	if equipped == null:
 		return
-	if weapon_slot.clear():
+	if target_slot.clear():
 		if inventory.add_item(equipped):
-			_push_status("Arma rimossa e restituita allo zaino.")
+			_push_status(_slot_display_name(slot_type) + " rimosso e restituito allo zaino.")
 		else:
-			weapon_slot.equip(equipped)
-			_push_status("Restituzione non riuscita: l'arma è rimasta equipaggiata.")
+			target_slot.equip(equipped)
+			_push_status("Restituzione non riuscita: l'oggetto è rimasto equipaggiato.")
 	refresh_view()
+
+
+func _find_compatible_slot_type(item: InventoryItem) -> String:
+	for slot_type in equipment_slots.keys():
+		if can_equip_item(item, str(slot_type)):
+			return str(slot_type)
+	return ""
+
+
+func _slot_display_name(slot_type: String) -> String:
+	match slot_type:
+		"body":
+			return "Corpo"
+		"legs":
+			return "Gambe"
+		"feet":
+			return "Piedi"
+		"head":
+			return "Testa"
+		"weapon":
+			return "Arma"
+		"gloves":
+			return "Guanti"
+		"ring":
+			return "Anello"
+		"necklace":
+			return "Collana"
+		_:
+			return slot_type.capitalize()
 
 
 func _refresh_inventory() -> void:
@@ -421,7 +478,7 @@ func _refresh_details() -> void:
 	split_amount.editable = stack_size > 1
 	_refresh_split_controls()
 	split_button.disabled = stack_size < 2
-	equip_button.disabled = not can_equip_weapon(selected_item)
+	equip_button.disabled = _find_compatible_slot_type(selected_item).is_empty()
 
 
 func _push_status(message: String) -> void:
@@ -430,12 +487,45 @@ func _push_status(message: String) -> void:
 
 
 func _refresh_equipment() -> void:
-	var equipped := weapon_slot.get_item()
-	if equipped == null:
-		equipment_label.text = "Slot arma: (vuoto)"
-		equipment_description.text = "Nessuna arma equipaggiata."
-		unequip_button.disabled = true
+	for child in equipment_list.get_children():
+		child.queue_free()
+	if equipment_slots.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "Nessuno slot equipaggiamento disponibile."
+		equipment_list.add_child(empty_label)
 		return
-	equipment_label.text = "Slot arma: " + equipped.get_title()
-	equipment_description.text = str(equipped.get_property("description", "Nessuna descrizione disponibile."))
-	unequip_button.disabled = false
+
+	var slot_types := equipment_slots.keys()
+	slot_types.sort()
+	for slot_key in slot_types:
+		var slot_type := str(slot_key)
+		var target_slot: ItemSlot = equipment_slots[slot_key]
+		var equipped := target_slot.get_item()
+
+		var panel := PanelContainer.new()
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		equipment_list.add_child(panel)
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		panel.add_child(row)
+
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_theme_constant_override("separation", 4)
+		row.add_child(details)
+
+		var title := Label.new()
+		title.add_theme_font_size_override("font_size", 18)
+		title.text = _slot_display_name(slot_type) + ": " + (equipped.get_title() if equipped != null else "(vuoto)")
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(title)
+
+		var description := Label.new()
+		description.text = str(equipped.get_property("description", "Nessuna descrizione disponibile.")) if equipped != null else "Nessun oggetto equipaggiato."
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(description)
+
+		var remove_button := _add_button(row, "Rimuovi", Callable(self, "_on_unequip_slot").bind(slot_type))
+		remove_button.custom_minimum_size = Vector2(120, 64)
+		remove_button.disabled = equipped == null
