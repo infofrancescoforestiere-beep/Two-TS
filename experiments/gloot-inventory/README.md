@@ -48,7 +48,7 @@ Example host integration (illustrative; not yet added to the private game):
 ```gdscript
 var menu := preload("res://scenes/inventory_menu.tscn").instantiate() as InventoryMenu
 add_child(menu)
-menu.configure(player_inventory, weapon_slot)
+menu.configure_slots(player_inventory, {"weapon": weapon_slot, "body": body_slot})
 menu.close_requested.connect(_on_inventory_menu_closed)
 menu.open_menu()
 ```
@@ -62,7 +62,7 @@ The lab home screen keeps the test-only tools separate from the reusable menu: s
 
 The same inventory logic and menu are intended for Steam on PC and Android APK, both in landscape. Buttons have larger touch targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration or platform export presets.
 
-On startup the lab runs **37 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the lab runs **37 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon/body-slot serialization and restoration, slot-type rejection, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
@@ -75,7 +75,7 @@ godot --headless --path experiments/gloot-inventory
 - Godot: 4.4.1 stable.
 - Regression result: **37 checks, 0 failed assertions**.
 - GLoot submodule revision: `c687406b7b2b21e8967d60e1dc7303216a5f6fe2`.
-- Evidence: [GitHub Actions run #28](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47075921989), commit `37124cae6c1f11650c5dddb597cc69a3a2b6eafc`.
+- Evidence: [GitHub Actions run #29](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47076022271), commit `0c6db91571c87405a57d6fd13a849ae46d2fd3c9`.
 - Godot reports one GLoot prototype GDScript resource still referenced at process shutdown. This is associated with GLoot 3.0.1's prototype/class cache; no assertion or GDScript runtime errors were reported. It remains a follow-up diagnostic rather than a passing claim about leak-free shutdown.
 
 ## Scope and known limits
