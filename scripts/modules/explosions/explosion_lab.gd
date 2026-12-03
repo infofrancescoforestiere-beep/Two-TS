@@ -21,6 +21,22 @@ func _ready() -> void:
 	pattern = ExplosionPattern.new()
 	_build_room()
 	_reset_demo()
+	_add_launcher_return_button()
+
+
+func _add_launcher_return_button() -> void:
+	var overlay := CanvasLayer.new()
+	overlay.layer = 10
+	add_child(overlay)
+	var back_button := Button.new()
+	back_button.text = "← Menu suite"
+	back_button.position = Vector2(16, 16)
+	back_button.custom_minimum_size = Vector2(150, 44)
+	back_button.focus_mode = Control.FOCUS_ALL
+	back_button.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/launcher/main_menu.tscn")
+	)
+	overlay.add_child(back_button)
 
 
 func _unhandled_input(event: InputEvent) -> void:
