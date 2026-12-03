@@ -364,10 +364,16 @@ func _run_regression_checks() -> void:
 
 	var armor := test_inventory.create_and_add_item("equipment_training_armor")
 	_check("Prototipo armatura e slot corpo riconosciuti", armor != null and armor.get_title() == "Armatura da allenamento" and str(armor.get_property("slot_type", "")) == "body")
-	var body_equipped := armor != null and ui_menu.equip_item_into_slot(test_inventory, test_body_slot, armor, "body")
-	_check("Equipaggiamento nello slot corpo", body_equipped and test_body_slot.get_item() == armor and not test_inventory.has_item(armor))
+	var ui_armor_selection := Button.new()
+	ui_armor_selection.toggle_mode = true
+	if armor != null:
+		ui_menu._on_select_item(armor, ui_armor_selection)
+		ui_menu._on_equip_selected()
+	var body_equipped := armor != null and test_body_slot.get_item() == armor and not test_inventory.has_item(armor)
+	_check("Il menu indirizza l'armatura allo slot corpo", body_equipped)
 	var body_unequipped := ui_menu.unequip_item_from_slot(test_inventory, test_body_slot)
 	_check("Rimozione dallo slot corpo", body_unequipped and test_body_slot.get_item() == null and test_inventory.has_item(armor))
+	ui_armor_selection.free()
 
 	ui_menu.close_menu()
 	_check("Chiusura del menu inventario", not ui_menu.visible)
