@@ -1,13 +1,49 @@
-# TWO-TS — banco di prova
+# TWO-PL — PC Launch
 
-Laboratorio pubblico permanente per futuri esperimenti isolati relativi a The Wrong One (TWO).
+Branch pubblico di sviluppo della suite desktop di collaudo di THE WRONG ONE / TWO.
 
-## Stato
-Il prototipo dello Slime tutorial è stato archiviato integralmente in [Archivio-game](https://github.com/infofrancescoforestiere-beep/Archivio-game/tree/main/01-Nemici/Tutorial-Slime-TWO). La copia conserva progetto Godot autonomo, scene, script, suite headless, workflow e documentazione originale.
+## Scopo
 
-Snapshot archiviato dal branch main al commit `77d53764bada0ee428b2f2328b0b4a7475f660f1`.
+Un solo progetto Godot avviabile su PC, con menu centrale e moduli separati. La suite è un banco di sviluppo e collaudo: non è il gioco finale e non modifica il repository principale.
 
-## Uso futuro
-Questo repository resta pubblico e disponibile come banco test gratuito. Ogni nuovo esperimento dovrà essere isolato, avere test mirati e documentare licenze/provenienza. Quando validato, il componente completo va trasferito in Archivio-game prima di essere integrato nel repository ufficiale del gioco.
+## Stato iniziale
 
-Non inserire segreti o materiale che non si desidera rendere pubblico.
+- Launcher desktop e menu centrale: implementati.
+- Registro moduli e navigazione avanti/indietro: implementati.
+- Inventario GLoot: voce predisposta; modulo da importare e collegare.
+- Esplosioni e ostacoli: voce predisposta; modulo da importare e collegare.
+- Test automatici del launcher: aggiunti.
+- Validazione continua: GitHub Actions con Godot 4.4.1.
+
+## Avvio
+
+Aprire questa cartella come progetto Godot 4.4.1 oppure eseguire:
+
+```bash
+godot --path .
+```
+
+Test headless:
+
+```bash
+godot --headless --editor --path . --quit
+godot --headless --path . --script res://tests/test_launcher.gd
+godot --headless --path . --quit-after 3
+```
+
+## Struttura
+
+- `scenes/launcher/`: scena principale del launcher.
+- `scripts/launcher/`: catalogo moduli e navigazione.
+- `tests/`: test automatici della suite.
+- `modules/`: destinazione dei moduli indipendenti da integrare.
+- `.github/workflows/`: validazione Godot automatica.
+
+## Regole
+
+- Ogni modulo mantiene scena, codice, documentazione e test autonomi.
+- Non creare script o scene monolitiche.
+- I componenti già validati vanno riutilizzati, non riscritti senza motivazione tecnica.
+- Un test headless superato non equivale a una prova visiva/manuale.
+- Nessuna modifica al repository principale del gioco o al suo `main`.
+- Dopo validazione e conferma, il branch verrà trasferito nel repository privato Archivio-game; il codice pubblico resterà disponibile nella cronologia Git.
