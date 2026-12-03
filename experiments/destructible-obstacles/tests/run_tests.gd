@@ -2,6 +2,7 @@ extends SceneTree
 
 const ObstacleScript = preload("res://scripts/destructible_obstacle.gd")
 const DoorScript = preload("res://scripts/destructible_door.gd")
+const ChargeScript = preload("res://scripts/explosive_charge.gd")
 const ExplosionScript = preload("res://scripts/explosion_pattern.gd")
 const StatusEffectScript = preload("res://scripts/explosion_status_effect.gd")
 
@@ -31,6 +32,9 @@ func _run() -> void:
 	_test_player_damage_requires_blast_contact()
 	_test_player_damage_respects_walls_and_room_bounds()
 	_test_soldier_is_immune_to_explosion_damage()
+	_test_chain_detonates_charges_in_sequence()
+	_test_chain_does_not_repeat_or_cross_walls()
+	_test_chain_respects_each_charge_pattern()
 	_test_status_can_target_center_only()
 	_test_status_can_target_full_blast_footprint()
 	_test_status_footprint_respects_walls_and_room_bounds()
@@ -169,6 +173,41 @@ func _test_soldier_is_immune_to_explosion_damage() -> void:
 	_expect(explosion.get_player_damage_hearts(true) == 0, "an explosion-immune class such as the Soldier takes no explosion damage")
 	_expect(explosion.get_player_damage_hearts_at(Vector2i(1, 0), Vector2i.ZERO, _room(), [], true) == 0, "the Soldier remains immune even while inside the blast footprint")
 
+func _test_chain_detonates_charges_in_sequence() -> void:
+	var pattern = _explosion()
+	var first = _charge(Vector2i.ZERO, pattern)
+	var second = _charge(Vector2i(2, 0), pattern)
+	var third = _charge(Vector2i(4, 0), pattern)
+	var obstacle = _obstacle(Vector2i(4, 1))
+	var charges: Array[ExplosiveCharge] = [first, second, third]
+	var triggered = pattern.detonate_chain(first, charges, [obstacle], _room())
+	_expect(triggered.size() == 3 and first.has_detonated and second.has_detonated and third.has_detonated, "a blast triggers nearby charges and their blasts continue the chain")
+	_expect(obstacle.is_destroyed, "each chained charge applies its own blast damage")
+
+func _test_chain_does_not_repeat_or_cross_walls() -> void:
+	var pattern = _explosion()
+	var first = _charge(Vector2i.ZERO, pattern)
+	var near_wall = _charge(Vector2i(1, 0), pattern)
+	var behind_wall = _charge(Vector2i(3, 0), pattern)
+	var charges: Array[ExplosiveCharge] = [near_wall, behind_wall]
+	var narrow_room: Array[Vector2i] = [
+		Vector2i.ZERO, Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)
+	]
+	var triggered = pattern.detonate_chain(first, charges, [], narrow_room, [Vector2i(2, 0)])
+	var repeated = pattern.detonate_chain(first, charges, [], narrow_room, [Vector2i(2, 0)])
+	_expect(triggered.size() == 2 and near_wall.has_detonated and not behind_wall.has_detonated, "solid walls prevent a chain reaction from reaching charges behind them")
+	_expect(repeated.is_empty(), "a charge can detonate only once even when the chain is requested again")
+
+func _test_chain_respects_each_charge_pattern() -> void:
+	var standard = _explosion()
+	var short_pattern = _explosion(2)
+	var first = _charge(Vector2i.ZERO, standard)
+	var second = _charge(Vector2i(2, 0), short_pattern)
+	var third = _charge(Vector2i(4, 0), standard)
+	var charges: Array[ExplosiveCharge] = [second, third]
+	var triggered = standard.detonate_chain(first, charges, [], _room())
+	_expect(triggered.size() == 2 and second.has_detonated and not third.has_detonated, "each charge uses its own configured blast pattern for chain reach")
+
 func _test_status_can_target_center_only() -> void:
 	var explosion = _explosion()
 	var flame = StatusEffectScript.new()
@@ -207,6 +246,13 @@ func _obstacle(cell: Vector2i, kind: int = ObstacleScript.Kind.OTHER) -> Destruc
 	obstacle.max_hit_points = 1
 	obstacle._ready()
 	return obstacle
+
+func _charge(cell: Vector2i, pattern: ExplosionPattern) -> ExplosiveCharge:
+	var charge = ChargeScript.new()
+	created_nodes.append(charge)
+	charge.cell_position = cell
+	charge.explosion_pattern = pattern
+	return charge
 
 func _cleanup_created_nodes() -> void:
 	for node in created_nodes:
