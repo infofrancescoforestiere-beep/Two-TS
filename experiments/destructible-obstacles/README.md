@@ -82,8 +82,8 @@ The dedicated GitHub Actions workflow installs Godot 4.4.1, scans the project, l
 
 - Godot: 4.4.1 stable.
 - Regression result: **38 checks, 0 assertion failures**.
-- The run completed without GDScript runtime errors or resource-leak warnings.
-- Evidence: [GitHub Actions run #16](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47059328532), commit `0d55dce178652fd8bca56c351c896ee7411b65ce`.
+- The visual scene startup smoke test and all integration checks completed without GDScript runtime errors or resource-leak warnings.
+- Evidence: [GitHub Actions run #25](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47073621114), commit `023fe210207fd05d7ad78e7c84b73a7152399f84`.
 
 ## Explicitly not decided / not implemented
 
