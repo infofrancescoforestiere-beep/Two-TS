@@ -56,7 +56,7 @@ jobs:
       - name: Run inventory lab and regression checks
         run: |
           set -o pipefail
-          "$GODOT_BIN" --headless --path experiments/gloot-inventory 2>&1 | tee godot-inventory.log
+          "$GODOT_BIN" --verbose --headless --path experiments/gloot-inventory 2>&1 | tee godot-inventory.log
           if grep -q "SCRIPT ERROR:" godot-inventory.log; then
             echo "::error::Godot script errors occurred during inventory runtime"
             exit 1
