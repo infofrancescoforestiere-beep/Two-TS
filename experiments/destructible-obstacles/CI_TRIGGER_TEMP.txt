@@ -1,1 +1,1 @@
-Temporary trigger for the destructible-obstacles Godot 4.4.1 validation run. This file will be removed after the test.
+Temporary trigger for the destructible-obstacles Godot 4.4.1 validation run after adding chain reactions. Remove after testing.
