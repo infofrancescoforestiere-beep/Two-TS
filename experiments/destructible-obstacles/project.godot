@@ -2,7 +2,14 @@ config_version=5
 
 [application]
 config/name="TWO - Destructible Obstacles Lab"
-run/main_scene=""
+run/main_scene="res://scenes/explosion_lab.tscn"
+
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=720
+window/size/window_width_override=960
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
