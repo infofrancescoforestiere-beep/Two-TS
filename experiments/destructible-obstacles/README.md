@@ -18,6 +18,7 @@ Isolated Godot 4.4.1 experiment for bomb explosions and destructible dungeon pro
 ## Player damage
 
 - A player caught in a standard explosion's blast footprint receives 1 full heart of damage.
+- `get_player_damage_hearts_at` checks the player's grid cell against the actual blast footprint, including room bounds and wall occlusion; cells outside the blast receive no damage.
 - An explosion-immune character receives 0 explosion damage. The caller supplies the immunity flag; the prototype does not hard-code class identifiers. The Soldier is the currently specified immune class.
 
 ## Optional status-effect descriptors
@@ -31,26 +32,29 @@ Isolated Godot 4.4.1 experiment for bomb explosions and destructible dungeon pro
 
 ## API
 
-- ExplosionPattern.detonate(center, obstacles, room_cells, blocking_wall_cells) applies obstacle damage and returns hit obstacles.
-- ExplosionPattern.get_affected_cells(center, room_cells, blocking_wall_cells) returns the grid footprint.
-- ExplosionPattern.get_player_damage_hearts(is_explosion_immune) returns heart damage for a player target.
-- ExplosionPattern.get_status_placements(center, room_cells, blocking_wall_cells) returns descriptors paired with their target cells.
+- `ExplosionPattern.detonate(center, obstacles, room_cells, blocking_wall_cells)` applies obstacle damage and returns hit obstacles.
+- `ExplosionPattern.get_affected_cells(center, room_cells, blocking_wall_cells)` returns the grid footprint.
+- `ExplosionPattern.get_player_damage_hearts(is_explosion_immune)` returns the configured heart damage amount for a target already known to be caught in the blast.
+- `ExplosionPattern.get_player_damage_hearts_at(player_cell, center, room_cells, blocking_wall_cells, is_explosion_immune)` returns damage only when the player's cell is actually reached by the explosion.
+- `ExplosionPattern.get_status_placements(center, room_cells, blocking_wall_cells)` returns descriptors paired with their target cells.
 
 ## Scripts
 
-- scripts/destructible_obstacle.gd: shared obstacle state, footprint, HP and destruction signal.
-- scripts/destructible_door.gd: door specialization; destruction clears its passage-blocking state.
-- scripts/explosion_pattern.gd: blast footprint, player damage query, status placement descriptors, room confinement and wall occlusion.
-- scripts/explosion_status_effect.gd: reusable status-effect descriptor resource.
-- tests/run_tests.gd: headless regression checks.
+- `scripts/destructible_obstacle.gd`: shared obstacle state, footprint, HP and destruction signal.
+- `scripts/destructible_door.gd`: door specialization; destruction clears its passage-blocking state.
+- `scripts/explosion_pattern.gd`: blast footprint, player contact damage query, status placement descriptors, room confinement and wall occlusion.
+- `scripts/explosion_status_effect.gd`: reusable status-effect descriptor resource.
+- `tests/run_tests.gd`: 27 regression assertions covering obstacle damage, blast geometry, walls, room boundaries, doors, player contact damage, Soldier immunity and status placement.
 
 ## Run tests
 
 With Godot 4.4.1 installed:
 
-    godot --headless --path experiments/destructible-obstacles --script res://tests/run_tests.gd
+```bash
+godot --headless --path experiments/destructible-obstacles --script res://tests/run_tests.gd
+```
 
-The same command is run by the dedicated GitHub Actions workflow.
+The dedicated GitHub Actions workflow installs Godot 4.4.1, scans the project, runs the regression suite, and fails on GDScript runtime errors or a non-zero test result.
 
 ## Explicitly not decided / not implemented
 
