@@ -14,17 +14,25 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout TWO-PL
+      - name: Checkout TWO-PL and GLoot
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Show engine version
         run: godot --version
+
+      - name: Prepare pinned GLoot 3.0.1 addon
+        run: godot --headless --path . --script res://tools/setup_gloot.gd
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
       - name: Run launcher regression tests
         run: godot --headless --path . --script res://tests/test_launcher.gd
+
+      - name: Run inventory regression tests
+        run: godot --headless --path . --script res://tests/modules/test_inventory.gd
 
       - name: Run explosions regression tests
         run: godot --headless --path . --script res://tests/modules/test_explosions.gd
