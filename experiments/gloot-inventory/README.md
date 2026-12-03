@@ -20,7 +20,13 @@ Clone the public repository including submodules:
 git clone --recurse-submodules --branch experiment/gloot-inventory https://github.com/infofrancescoforestiere-beep/Two-TS.git
 ```
 
-Then open `experiments/gloot-inventory/project.godot` with Godot 4.4.1. The lab uses a 960×540 base viewport, landscape handheld orientation, `canvas_items` stretching, and an expanding aspect ratio as the starting point for the shared landscape UI. Main menu controls use 64–72 logical units of height to give touch interaction more room while remaining focusable on PC. These are Godot 4.4 project settings; the final game still needs resolution and device testing on its target hardware. See the [Godot 4.4 ProjectSettings reference](https://docs.godotengine.org/en/4.4/classes/class_projectsettings.html) and [multiple resolutions guide](https://docs.godotengine.org/en/4.4/tutorials/rendering/multiple_resolutions.html).
+Then prepare the pinned addon once with Godot 4.4.1:
+
+```bash
+godot --headless --path experiments/gloot-inventory --script res://tools/setup_gloot.gd
+```
+
+This copies the addon's contents from the pinned upstream submodule into `addons/gloot_runtime`, rewriting only internal resource paths so Godot can scan it as part of the host project. The upstream submodule remains untouched. Then open `experiments/gloot-inventory/project.godot` with Godot 4.4.1. The lab uses a 960×540 base viewport, landscape handheld orientation, `canvas_items` stretching, and an expanding aspect ratio as the starting point for the shared landscape UI. Main menu controls use 64–72 logical units of height to give touch interaction more room while remaining focusable on PC. These are Godot 4.4 project settings; the final game still needs resolution and device testing on its target hardware. See the [Godot 4.4 ProjectSettings reference](https://docs.godotengine.org/en/4.4/classes/class_projectsettings.html) and [multiple resolutions guide](https://docs.godotengine.org/en/4.4/tutorials/rendering/multiple_resolutions.html).
 
 If the repository is already cloned, initialize the GLoot submodule:
 
@@ -56,7 +62,7 @@ The lab home screen keeps the test-only tools separate from the reusable menu: s
 
 The same inventory logic and menu are intended for Steam on PC and Android APK, both in landscape. Buttons have larger touch targets and keyboard/controller focus; the menu can also be operated with a mouse. Focus returns to the open/close control when switching screens, supporting keyboard and controller navigation. The intended PC navigation uses standard Godot UI focus actions, while Android uses touch input. This prototype does not yet include Steam-specific SDK integration or platform export presets.
 
-On startup the lab runs **30 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
+On startup the lab runs **32 regression checks** covering item creation, stack size, splitting, automatic stack merging, inventory JSON serialization/deserialization, rejection of non-weapon items by the weapon-slot integration, weapon replacement without item loss, weapon-slot serialization/restoration, and inventory-menu interactions (opening/closing, section navigation, item details, stack splitting, equip and unequip callbacks). Results are printed as `[PASS]` / `[FAIL]` in the Godot output.
 
 Headless smoke run:
 
@@ -70,6 +76,6 @@ godot --headless --path experiments/gloot-inventory --quit-after 2
 - It tests one generic equipment slot. It does **not** yet implement TWO's class-specific slot rules, unlock conditions, or item compatibility rules.
 - The prototype data is deliberately small and illustrative; it is not the game's item catalog.
 - The menu is an integration prototype, not final game art or a final UI layout.
-- No GitHub Actions workflow is added or launched.
+- The dedicated GitHub Actions workflow initializes the pinned GLoot 3.0.1 submodule, prepares the runtime addon, imports the project with Godot 4.4.1, and runs all 32 regression checks headlessly.
 - The experiment is not approved for transfer into the private game repository.
-- Runtime verification remains pending until the project is opened and run with Godot 4.4.1 on Steam/PC and Android APK; static source review is not a substitute for those tests.
+- CI verification covers the Godot 4.4.1 headless lab and its scripted interactions; manual visual verification and target-device checks on Windows/Steam and Android APK are still pending.
