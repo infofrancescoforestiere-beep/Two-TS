@@ -181,22 +181,33 @@ func _on_load() -> void:
 	var slot_ok := false
 	if inventory_ok:
 		protoset = inventory.protoset
-		weapon_slot.clear()
-		weapon_slot.protoset = protoset
-		if slot_data.has("item"):
-			if typeof(slot_data["item"]) == TYPE_DICTIONARY:
-				var restored_slot_item := InventoryItem.new()
-				slot_ok = restored_slot_item.deserialize(slot_data["item"])
-				if slot_ok and inventory_menu.can_equip_weapon(restored_slot_item):
-					restored_slot_item.protoset = protoset
-					slot_ok = weapon_slot.equip(restored_slot_item)
-				else:
-					slot_ok = false
-		else:
-			slot_ok = true
+		slot_ok = restore_item_slot(weapon_slot, slot_data, "weapon")
 
 	inventory_menu.refresh_view()
 	_refresh_lab_status("Salvataggio caricato." if inventory_ok and slot_ok else "Caricamento incompleto.")
+
+
+func restore_item_slot(target_slot: ItemSlot, slot_data: Dictionary, expected_slot_type: String) -> bool:
+	if target_slot == null or typeof(slot_data) != TYPE_DICTIONARY:
+		return false
+	if target_slot.get_item() != null:
+		target_slot.clear()
+	target_slot.protoset = protoset
+	if not slot_data.has("item"):
+		return true
+	if typeof(slot_data["item"]) != TYPE_DICTIONARY:
+		return false
+
+	var restored_item := InventoryItem.new()
+	if not restored_item.deserialize(slot_data["item"]):
+		return false
+	# GLoot 3.0.1 deserializes the item's protoset into a new JSON resource.
+	# Rebind it to the host protoset before ItemSlot.equip(), which checks
+	# protoset object identity rather than equivalent JSON content.
+	restored_item.protoset = protoset
+	if not inventory_menu.can_equip_item(restored_item, expected_slot_type):
+		return false
+	return target_slot.equip(restored_item)
 
 
 func _refresh_lab_status(message: String) -> void:
@@ -268,7 +279,7 @@ func _run_regression_checks() -> void:
 	round_trip_slot.name = "RoundTripWeaponSlot"
 	round_trip_slot.protoset = protoset
 	add_child(round_trip_slot)
-	var slot_round_trip_ok := round_trip_slot.deserialize(slot_snapshot)
+	var slot_round_trip_ok := restore_item_slot(round_trip_slot, slot_snapshot, "weapon")
 	var restored_weapon := round_trip_slot.get_item()
 	_check("Deserializzazione effettiva dello slot arma", slot_round_trip_ok)
 	_check("Ripristino dell'identità dell'arma equipaggiata", restored_weapon != null and restored_weapon.get_title() == replacement_sword.get_title())
