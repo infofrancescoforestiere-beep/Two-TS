@@ -13,8 +13,9 @@ const MODULES: Array[Dictionary] = [
 		"id": "explosions",
 		"title": "Esplosioni e ostacoli",
 		"description": "Raggio cardinale/diagonale, muri, danno, immunità, oggetti distruttibili e catene.",
-		"status": "Porting nella suite in corso",
-		"source": "Componente validato nel laboratorio e archiviato in Archivio-game."
+		"status": "Modulo importato — collaudo automatico in corso",
+		"source": "Prototipo trasferito dal branch validato e archiviato in Archivio-game.",
+		"scene_path": "res://scenes/modules/explosions_lab.tscn"
 	}
 ]
 
