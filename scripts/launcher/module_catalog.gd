@@ -6,7 +6,7 @@ const MODULES: Array[Dictionary] = [
 		"id": "inventory",
 		"title": "Inventario GLoot",
 		"description": "Zaino, stack, equipaggiamento dinamico, rimozione e salvataggio.",
-		"status": "Modulo importato — collaudo automatico in corso",
+		"status": "38/38 controlli passati",
 		"source": "GLoot 3.0.1 MIT, fissato al commit c687406b7b2b21e8967d60e1dc7303216a5f6fe2.",
 		"scene_path": "res://scenes/modules/inventory_lab.tscn"
 	},

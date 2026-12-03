@@ -35,6 +35,6 @@ godot --headless --editor --path . --quit
 godot --headless --path . --script res://tests/modules/test_inventory.gd
 ```
 
-Il test originale segnala un riferimento a una risorsa GDScript GLoot ancora in uso all'uscita del processo. È un avviso diagnostico già osservato; non dichiarare risolto né leak-free senza verifica specifica.
+GitHub Actions [run #37](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47153103192) ha completato con SUCCESS la suite Godot 4.4.1: tutti i 37 controlli inventario superati. La pulizia differita del runner ha eliminato l'avviso ObjectDB leak; resta un riferimento GDScript a `addons/gloot_runtime/core/prototree/prototype.gd` ancora in uso all'uscita, coerente con il limite già osservato in GLoot 3.0.1. È registrato come diagnostica upstream aperta, non come problema risolto.
 
 La prova automatica non sostituisce la verifica visiva desktop e l'integrazione nel tutorial reale.

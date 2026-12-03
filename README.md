@@ -9,9 +9,10 @@ Un solo progetto Godot avviabile su PC, con menu centrale e moduli separati. La 
 ## Stato
 
 - Launcher desktop e menu centrale: implementati.
-- Inventario GLoot 3.0.1: portato nella suite; submodule fissato al commit upstream MIT; test dedicati aggiunti.
-- Esplosioni e ostacoli: portati nella suite; 38 controlli automatici superati.
-- Validazione continua: GitHub Actions con Godot 4.4.1.
+- Inventario GLoot 3.0.1: portato nella suite; 37/37 controlli superati; resta un riferimento GDScript upstream ancora in uso alla chiusura del processo.
+- Esplosioni e ostacoli: portati nella suite; 38/38 controlli automatici superati.
+- Validazione continua: GitHub Actions con Godot 4.4.1; [run #37 SUCCESS](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47153103192).
+- La pulizia differita del runner ha eliminato l'avviso ObjectDB leak; resta il riferimento residuo a `addons/gloot_runtime/core/prototree/prototype.gd` già osservato nell'upstream GLoot 3.0.1. Non è stato dichiarato risolto.
 - Prova visiva manuale sul PC: ancora da eseguire.
 
 ## Preparazione e avvio

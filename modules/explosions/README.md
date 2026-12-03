@@ -36,4 +36,4 @@ godot --headless --editor --path . --quit
 godot --headless --path . --script res://tests/modules/test_explosions.gd
 ```
 
-Il test è stato trasferito dal progetto isolato originale. L'esito sul nuovo launcher deve essere confermato dalla GitHub Action prima di dichiarare il porting verificato.
+GitHub Actions [run #37](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47153103192) ha completato con SUCCESS su Godot 4.4.1: 38 controlli, 0 fallimenti. La scena interattiva viene caricata anche nel test di integrazione. Resta da eseguire la prova visiva/manuale sul PC.
