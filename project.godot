@@ -1,7 +1,21 @@
+; TWO-PL — PC Launch / desktop validation suite
+; Godot 4.4.1 — isolated from the official game project.
+
 config_version=5
 
 [application]
-config/name="TWO-TS"
+config/name="THE WRONG ONE — PC Launch"
+run/main_scene="res://scenes/launcher/main_menu.tscn"
+config/features=PackedStringArray("4.4")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
