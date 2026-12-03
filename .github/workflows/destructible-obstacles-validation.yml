@@ -7,6 +7,10 @@ on:
     paths:
       - "experiments/destructible-obstacles/**"
       - ".github/workflows/destructible-obstacles-validation.yml"
+  pull_request:
+    paths:
+      - "experiments/destructible-obstacles/**"
+      - ".github/workflows/destructible-obstacles-validation.yml"
   workflow_dispatch:
 
 permissions:
