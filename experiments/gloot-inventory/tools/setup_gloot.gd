@@ -29,7 +29,7 @@ func _run() -> void:
 	if not _copy_directory(SOURCE_DIR, TARGET_DIR):
 		_fail("Could not copy the pinned GLoot addon into addons/gloot_runtime.")
 		return
-	if FileAccess.copy(SOURCE_LICENSE, TARGET_DIR.path_join("LICENSE")) != OK:
+	if DirAccess.copy_absolute(ProjectSettings.globalize_path(SOURCE_LICENSE), ProjectSettings.globalize_path(TARGET_DIR.path_join("LICENSE"))) != OK:
 		_fail("Could not copy the upstream MIT license.")
 		return
 
@@ -67,7 +67,7 @@ func _copy_directory(source_path: String, destination_path: String) -> bool:
 				return false
 			output.store_string(contents)
 			output.close()
-		elif FileAccess.copy(source_file, destination_file) != OK:
+		elif DirAccess.copy_absolute(ProjectSettings.globalize_path(source_file), ProjectSettings.globalize_path(destination_file)) != OK:
 			return false
 
 	for directory_name in source.get_directories():
