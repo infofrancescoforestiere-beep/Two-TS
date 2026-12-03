@@ -103,6 +103,9 @@ func _build_home_screen() -> void:
 	_add_button(lab_actions, "Salva stato", _on_save)
 	_add_button(lab_actions, "Carica stato", _on_load)
 
+	var suite_back_button := _add_button(column, "Torna al menu suite", _return_to_launcher)
+	suite_back_button.custom_minimum_size = Vector2(0, 58)
+
 	status_view = Label.new()
 	status_view.custom_minimum_size = Vector2(0, 36)
 	status_view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -132,6 +135,10 @@ func _add_button(parent: Container, caption: String, callback: Callable) -> Butt
 func _open_inventory_menu() -> void:
 	home_screen.hide()
 	inventory_menu.open_menu()
+
+
+func _return_to_launcher() -> void:
+	get_tree().change_scene_to_file("res://scenes/launcher/main_menu.tscn")
 
 
 func _on_inventory_menu_closed() -> void:
