@@ -38,6 +38,7 @@ func _run() -> void:
 	_test_status_can_target_center_only()
 	_test_status_can_target_full_blast_footprint()
 	_test_status_footprint_respects_walls_and_room_bounds()
+	await _test_visual_lab_integration()
 	_cleanup_created_nodes()
 	print("Destructible obstacle checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -279,3 +280,45 @@ func _expect(condition: bool, description: String) -> void:
 	else:
 		failures += 1
 		push_error("FAIL: " + description)
+
+
+func _test_visual_lab_integration() -> void:
+	var packed_scene := load("res://scenes/explosion_lab.tscn") as PackedScene
+	if packed_scene == null:
+		_expect(false, "visual lab scene can be loaded")
+		return
+	var lab := packed_scene.instantiate()
+	root.add_child(lab)
+	await process_frame
+
+	var initial_charges: Array = lab.get("charges")
+	_expect(initial_charges.size() == 3, "visual lab starts with three demonstration charges")
+
+	lab.call("_detonate_next_chain")
+	var charges_after_detonation: Array = lab.get("charges")
+	var all_detonated: bool = true
+	for charge in charges_after_detonation:
+		if not charge.has_detonated:
+			all_detonated = false
+	_expect(all_detonated, "visual lab resolves the three-charge chain reaction")
+	_expect(lab.get("player_damage_hearts") == 1, "visual lab applies one heart of damage to a player caught by the final blast")
+
+	var obstacles_in_lab: Array = lab.get("obstacles")
+	var door_still_closed: bool = false
+	var reinforced_prop_damaged: bool = false
+	for obstacle in obstacles_in_lab:
+		if obstacle is DestructibleDoor:
+			door_still_closed = obstacle.blocks_passage and not obstacle.is_destroyed
+		if obstacle.kind == DestructibleObstacle.Kind.FURNITURE:
+			reinforced_prop_damaged = obstacle.hit_points == 1 and not obstacle.is_destroyed
+	_expect(door_still_closed, "visual lab keeps a door intact when the blast does not reach it")
+	_expect(reinforced_prop_damaged, "visual lab applies one hit to a reinforced prop in the blast")
+
+	lab.call("_reset_demo")
+	await process_frame
+	lab.set("soldier_immune", true)
+	lab.call("_detonate_next_chain")
+	_expect(lab.get("player_damage_hearts") == 0, "visual lab applies no explosion damage when Soldier immunity is enabled")
+
+	lab.queue_free()
+	await process_frame
