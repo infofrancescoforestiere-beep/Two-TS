@@ -1,0 +1,18 @@
+name: Temporary Actions Runner Diagnostic
+
+on:
+  push:
+    branches:
+      - experiment/destructible-obstacles
+    paths:
+      - ".github/workflows/actions-smoke-diagnostic.yml"
+  workflow_dispatch:
+
+jobs:
+  runner-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm GitHub-hosted runner
+        run: |
+          echo "GITHUB ACTIONS RUNNER: READY"
+          uname -a
