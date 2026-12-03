@@ -7,6 +7,7 @@ const StatusEffectScript = preload("res://scripts/explosion_status_effect.gd")
 
 var checks: int = 0
 var failures: int = 0
+var created_nodes: Array[Node] = []
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -33,6 +34,7 @@ func _run() -> void:
 	_test_status_can_target_center_only()
 	_test_status_can_target_full_blast_footprint()
 	_test_status_footprint_respects_walls_and_room_bounds()
+	_cleanup_created_nodes()
 	print("Destructible obstacle checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -81,7 +83,8 @@ func _test_outside_radius_is_not_hit() -> void:
 
 func _test_multi_cell_obstacle_is_hit_once() -> void:
 	var large = _obstacle(Vector2i(1, 0))
-	large.occupied_cells = [Vector2i.ZERO, Vector2i(1, 0), Vector2i(2, 0)]
+	var footprint: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 0), Vector2i(2, 0)]
+	large.occupied_cells = footprint
 	large.max_hit_points = 2
 	large.hit_points = 2
 	_explosion().detonate(Vector2i.ZERO, [large], _room())
@@ -100,12 +103,12 @@ func _test_high_hp_obstacle_needs_multiple_explosions() -> void:
 
 func _test_door_opens_when_destroyed() -> void:
 	var door = DoorScript.new()
+	created_nodes.append(door)
 	door.kind = ObstacleScript.Kind.DOOR
 	door.max_hit_points = 1
 	door._ready()
 	_explosion().detonate(Vector2i.ZERO, [door], _room())
 	_expect(door.is_destroyed and not door.blocks_passage, "a one-HP destructible door stops blocking passage after a bomb")
-	door.free()
 
 func _test_destroyed_obstacle_is_not_hit_again() -> void:
 	var obstacle = _obstacle(Vector2i(1, 0))
@@ -198,11 +201,18 @@ func _test_status_footprint_respects_walls_and_room_bounds() -> void:
 
 func _obstacle(cell: Vector2i, kind: int = ObstacleScript.Kind.OTHER) -> DestructibleObstacle:
 	var obstacle = ObstacleScript.new()
+	created_nodes.append(obstacle)
 	obstacle.cell_position = cell
 	obstacle.kind = kind
 	obstacle.max_hit_points = 1
 	obstacle._ready()
 	return obstacle
+
+func _cleanup_created_nodes() -> void:
+	for node in created_nodes:
+		if is_instance_valid(node):
+			node.free()
+	created_nodes.clear()
 
 func _explosion(cardinal_count: int = 3) -> ExplosionPattern:
 	var explosion = ExplosionScript.new()
