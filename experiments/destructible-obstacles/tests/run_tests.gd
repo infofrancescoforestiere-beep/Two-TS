@@ -27,6 +27,8 @@ func _run() -> void:
 	_test_blast_stays_inside_room_or_corridor()
 	_test_wall_blocks_diagonal_corner_blast()
 	_test_player_takes_one_heart()
+	_test_player_damage_requires_blast_contact()
+	_test_player_damage_respects_walls_and_room_bounds()
 	_test_soldier_is_immune_to_explosion_damage()
 	_test_status_can_target_center_only()
 	_test_status_can_target_full_blast_footprint()
@@ -143,10 +145,26 @@ func _test_wall_blocks_diagonal_corner_blast() -> void:
 	_expect(hit.is_empty() and not diagonal.is_destroyed, "diagonal blast cannot slip around a solid wall corner")
 
 func _test_player_takes_one_heart() -> void:
-	_expect(_explosion().get_player_damage_hearts() == 1, "standard explosion deals one full heart to the player")
+	var explosion = _explosion()
+	_expect(explosion.get_player_damage_hearts() == 1, "standard explosion deals one full heart when contact is established")
+	_expect(explosion.get_player_damage_hearts_at(Vector2i.ZERO, Vector2i.ZERO, _room()) == 1, "player on the detonation cell receives one full heart")
+	_expect(explosion.get_player_damage_hearts_at(Vector2i(2, 0), Vector2i.ZERO, _room()) == 1, "player on a reached cardinal cell receives one full heart")
+
+func _test_player_damage_requires_blast_contact() -> void:
+	var explosion = _explosion()
+	_expect(explosion.get_player_damage_hearts_at(Vector2i(1, 1), Vector2i.ZERO, _room()) == 1, "player on a reached diagonal cell receives one full heart")
+	_expect(explosion.get_player_damage_hearts_at(Vector2i(0, 4), Vector2i.ZERO, _room()) == 0, "player outside the blast footprint receives no damage")
+
+func _test_player_damage_respects_walls_and_room_bounds() -> void:
+	var explosion = _explosion()
+	var narrow_room: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 0), Vector2i(2, 0)]
+	_expect(explosion.get_player_damage_hearts_at(Vector2i(2, 0), Vector2i.ZERO, narrow_room, [Vector2i(2, 0)]) == 0, "player behind a solid wall receives no blast damage")
+	_expect(explosion.get_player_damage_hearts_at(Vector2i(0, 1), Vector2i.ZERO, narrow_room) == 0, "player outside the supplied room receives no blast damage")
 
 func _test_soldier_is_immune_to_explosion_damage() -> void:
-	_expect(_explosion().get_player_damage_hearts(true) == 0, "an explosion-immune class such as the Soldier takes no explosion damage")
+	var explosion = _explosion()
+	_expect(explosion.get_player_damage_hearts(true) == 0, "an explosion-immune class such as the Soldier takes no explosion damage")
+	_expect(explosion.get_player_damage_hearts_at(Vector2i(1, 0), Vector2i.ZERO, _room(), [], true) == 0, "the Soldier remains immune even while inside the blast footprint")
 
 func _test_status_can_target_center_only() -> void:
 	var explosion = _explosion()
