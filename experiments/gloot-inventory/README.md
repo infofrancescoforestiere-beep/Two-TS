@@ -67,8 +67,16 @@ On startup the lab runs **37 regression checks** covering item creation, stack s
 Headless smoke run:
 
 ```bash
-godot --headless --path experiments/gloot-inventory --quit-after 2
+godot --headless --path experiments/gloot-inventory
 ```
+
+## Latest verification
+
+- Godot: 4.4.1 stable.
+- Regression result: **37 checks, 0 failed assertions**.
+- GLoot submodule revision: `c687406b7b2b21e8967d60e1dc7303216a5f6fe2`.
+- Evidence: [GitHub Actions run #28](https://github.com/infofrancescoforestiere-beep/Two-TS/actions/runs/47075921989), commit `37124cae6c1f11650c5dddb597cc69a3a2b6eafc`.
+- Godot reports one GLoot prototype GDScript resource still referenced at process shutdown. This is associated with GLoot 3.0.1's prototype/class cache; no assertion or GDScript runtime errors were reported. It remains a follow-up diagnostic rather than a passing claim about leak-free shutdown.
 
 ## Scope and known limits
 
