@@ -351,6 +351,11 @@ func _exit_after_headless_checks() -> void:
 		if result.begins_with("[FAIL]"):
 			has_failures = true
 			break
+	# GLoot 3.0.1 keeps ProtoTree objects in a static cache by design.
+	# This isolated headless test process can release that cache before exit.
+	var proto_tree_cache = load("res://addons/gloot_runtime/core/prototree/proto_tree_cache.gd")
+	proto_tree_cache._cache.clear()
+	proto_tree_cache._empty = null
 	get_tree().quit(1 if has_failures else 0)
 
 
