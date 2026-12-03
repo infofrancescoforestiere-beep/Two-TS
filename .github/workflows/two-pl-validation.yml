@@ -1,0 +1,30 @@
+name: TWO-PL Desktop Suite Validation
+
+on:
+  push:
+    branches: [TWO-PL]
+  pull_request:
+    branches: [TWO-PL]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Godot 4.4.1 headless validation
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout TWO-PL
+        uses: actions/checkout@v4
+
+      - name: Show engine version
+        run: godot --version
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Run launcher regression tests
+        run: godot --headless --path . --script res://tests/test_launcher.gd
+
+      - name: Smoke test desktop launcher
+        run: godot --headless --path . --quit-after 3
