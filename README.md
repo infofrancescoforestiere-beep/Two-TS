@@ -9,16 +9,18 @@ Un solo progetto Godot avviabile su PC, con menu centrale e moduli separati. La 
 ## Stato
 
 - Launcher desktop e menu centrale: implementati.
-- Registro moduli e navigazione: implementati.
-- Modulo Esplosioni e ostacoli: importato dal componente già sviluppato; test automatici inclusi, collaudo Actions in attesa di conferma.
-- Modulo Inventario GLoot: prossimo porting; il componente originale resta disponibile nel branch di suite dell'Archivio-game.
-- Prova visiva manuale: non ancora eseguita.
+- Inventario GLoot 3.0.1: portato nella suite; submodule fissato al commit upstream MIT; test dedicati aggiunti.
+- Esplosioni e ostacoli: portati nella suite; 38 controlli automatici superati.
+- Validazione continua: GitHub Actions con Godot 4.4.1.
+- Prova visiva manuale sul PC: ancora da eseguire.
 
-## Avvio
+## Preparazione e avvio
 
-Aprire questa cartella come progetto Godot 4.4.1 oppure eseguire:
+Clonare il branch includendo il submodule GLoot:
 
 ```bash
+git clone --recurse-submodules --branch TWO-PL https://github.com/infofrancescoforestiere-beep/Two-TS.git
+godot --headless --path . --script res://tools/setup_gloot.gd
 godot --path .
 ```
 
@@ -27,11 +29,14 @@ Test headless:
 ```bash
 godot --headless --editor --path . --quit
 godot --headless --path . --script res://tests/test_launcher.gd
+godot --headless --path . --script res://tests/modules/test_inventory.gd
 godot --headless --path . --script res://tests/modules/test_explosions.gd
 godot --headless --path . --quit-after 3
 ```
 
-Nel modulo Esplosioni: click sinistro per piazzare una carica, click destro per rimuoverla, SPAZIO per innescare la catena, R per resettare e I per attivare/disattivare l'immunità del Soldato. Il pulsante in alto a sinistra riporta al menu suite.
+## Moduli
+
+Dal menu si aprono i laboratori interattivi. Nel modulo Inventario si possono raccogliere oggetti dimostrativi, aprire il menu, equipaggiare/rimuovere e salvare/caricare lo stato. Nel modulo Esplosioni: click sinistro per piazzare una carica, click destro per rimuoverla, SPAZIO per innescare la catena, R per resettare e I per attivare/disattivare l'immunità del Soldato. Entrambi i laboratori hanno un pulsante per tornare al menu suite.
 
 ## Struttura
 
@@ -39,8 +44,10 @@ Nel modulo Esplosioni: click sinistro per piazzare una carica, click destro per 
 - `scenes/modules/`: scene dimostrative dei moduli.
 - `scripts/launcher/`: catalogo moduli e navigazione.
 - `scripts/modules/`: codice isolato dei moduli.
+- `addons/gloot`: submodule upstream GLoot 3.0.1.
+- `tools/setup_gloot.gd`: genera l'addon runtime locale.
 - `tests/`: test automatici launcher e moduli.
-- `modules/`: documentazione e spazio per i prossimi moduli.
+- `modules/`: documentazione dei moduli.
 - `.github/workflows/`: validazione Godot automatica.
 
 ## Regole
