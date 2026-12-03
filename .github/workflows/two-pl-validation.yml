@@ -26,5 +26,8 @@ jobs:
       - name: Run launcher regression tests
         run: godot --headless --path . --script res://tests/test_launcher.gd
 
+      - name: Run explosions regression tests
+        run: godot --headless --path . --script res://tests/modules/test_explosions.gd
+
       - name: Smoke test desktop launcher
         run: godot --headless --path . --quit-after 3
