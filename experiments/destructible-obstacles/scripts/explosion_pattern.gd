@@ -59,16 +59,66 @@ func detonate(
 	room_cells: Array[Vector2i],
 	blocking_wall_cells: Array[Vector2i] = []
 ) -> Array[DestructibleObstacle]:
-	var affected_cells: Dictionary = _to_set(
-		get_affected_cells(center, room_cells, blocking_wall_cells)
+	var affected_cells: Array[Vector2i] = get_affected_cells(
+		center, room_cells, blocking_wall_cells
 	)
+	return _damage_obstacles_in_cells(affected_cells, obstacles)
+
+
+func detonate_chain(
+	starting_charge: ExplosiveCharge,
+	charges: Array[ExplosiveCharge],
+	obstacles: Array[DestructibleObstacle],
+	room_cells: Array[Vector2i],
+	blocking_wall_cells: Array[Vector2i] = []
+) -> Array[ExplosiveCharge]:
+	var detonated_charges: Array[ExplosiveCharge] = []
+	if starting_charge == null:
+		return detonated_charges
+
+	var pending: Array[ExplosiveCharge] = [starting_charge]
+	var processed: Array[ExplosiveCharge] = []
+	while not pending.is_empty():
+		var charge: ExplosiveCharge = pending.pop_front()
+		if charge == null or processed.has(charge) or charge.has_detonated:
+			continue
+		processed.append(charge)
+
+		var charge_pattern: ExplosionPattern = self
+		if charge.explosion_pattern is ExplosionPattern:
+			charge_pattern = charge.explosion_pattern as ExplosionPattern
+		var blast_cells: Array[Vector2i] = charge_pattern.get_affected_cells(
+			charge.cell_position, room_cells, blocking_wall_cells
+		)
+		if blast_cells.is_empty():
+			continue
+		if not charge.trigger_detonation():
+			continue
+
+		detonated_charges.append(charge)
+		charge_pattern._damage_obstacles_in_cells(blast_cells, obstacles)
+		for candidate in charges:
+			if candidate == null or candidate.has_detonated:
+				continue
+			if processed.has(candidate) or pending.has(candidate):
+				continue
+			if blast_cells.has(candidate.cell_position):
+				pending.append(candidate)
+	return detonated_charges
+
+
+func _damage_obstacles_in_cells(
+	affected_cells: Array[Vector2i],
+	obstacles: Array[DestructibleObstacle]
+) -> Array[DestructibleObstacle]:
+	var affected: Dictionary = _to_set(affected_cells)
 	var hit_obstacles: Array[DestructibleObstacle] = []
 	for obstacle in obstacles:
 		if obstacle == null or obstacle.is_destroyed:
 			continue
 		var reached: bool = false
 		for occupied_cell in obstacle.get_occupied_cells():
-			if affected_cells.has(occupied_cell):
+			if affected.has(occupied_cell):
 				reached = true
 				break
 		if reached:
