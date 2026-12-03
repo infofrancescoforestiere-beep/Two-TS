@@ -7,6 +7,8 @@ const INVENTORY_MENU_SCENE := preload("res://scenes/inventory_menu.tscn")
 var protoset: JSON
 var inventory: Inventory
 var weapon_slot: ItemSlot
+var body_slot: ItemSlot
+var equipment_slots: Dictionary = {}
 var inventory_menu: InventoryMenu
 var home_screen: MarginContainer
 var open_inventory_button: Button
@@ -45,6 +47,16 @@ func _create_live_inventory() -> void:
 	weapon_slot.name = "WeaponSlot"
 	weapon_slot.protoset = protoset
 	add_child(weapon_slot)
+
+	body_slot = ItemSlot.new()
+	body_slot.name = "BodySlot"
+	body_slot.protoset = protoset
+	add_child(body_slot)
+
+	equipment_slots = {
+		"weapon": weapon_slot,
+		"body": body_slot
+	}
 
 
 func _build_home_screen() -> void:
@@ -87,6 +99,7 @@ func _build_home_screen() -> void:
 
 	_add_button(lab_actions, "Raccogli 5 pozioni", _on_add_potion)
 	_add_button(lab_actions, "Raccogli spada", _on_add_sword)
+	_add_button(lab_actions, "Raccogli armatura", _on_add_armor)
 	_add_button(lab_actions, "Salva stato", _on_save)
 	_add_button(lab_actions, "Carica stato", _on_load)
 
@@ -100,7 +113,7 @@ func _build_home_screen() -> void:
 func _create_inventory_menu() -> void:
 	inventory_menu = INVENTORY_MENU_SCENE.instantiate() as InventoryMenu
 	add_child(inventory_menu)
-	inventory_menu.configure(inventory, weapon_slot)
+	inventory_menu.configure_slots(inventory, equipment_slots)
 	inventory_menu.close_requested.connect(_on_inventory_menu_closed)
 	inventory_menu.hide()
 
@@ -142,10 +155,19 @@ func _on_add_sword() -> void:
 	_refresh_lab_status("Spada raccolta." if sword != null else "Impossibile aggiungere la spada.")
 
 
+func _on_add_armor() -> void:
+	var armor := inventory.create_and_add_item("equipment_training_armor")
+	inventory_menu.refresh_view()
+	_refresh_lab_status("Armatura raccolta." if armor != null else "Impossibile aggiungere l'armatura.")
+
+
 func _on_save() -> void:
+	var serialized_slots: Dictionary = {}
+	for slot_type in equipment_slots.keys():
+		serialized_slots[slot_type] = equipment_slots[slot_type].serialize()
 	var save_data := {
 		"inventory": inventory.serialize(),
-		"weapon_slot": weapon_slot.serialize()
+		"equipment_slots": serialized_slots
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -172,20 +194,25 @@ func _on_load() -> void:
 
 	var save_data: Dictionary = parser.data
 	var inventory_data = save_data.get("inventory", null)
-	var slot_data = save_data.get("weapon_slot", {})
-	if typeof(inventory_data) != TYPE_DICTIONARY or typeof(slot_data) != TYPE_DICTIONARY:
+	var slots_data = save_data.get("equipment_slots", {})
+	# Accept saves from the earlier single-weapon-slot prototype.
+	if typeof(slots_data) != TYPE_DICTIONARY or slots_data.is_empty():
+		slots_data = {"weapon": save_data.get("weapon_slot", {})}
+	if typeof(inventory_data) != TYPE_DICTIONARY or typeof(slots_data) != TYPE_DICTIONARY:
 		_refresh_lab_status("Il salvataggio non contiene i dati richiesti per inventario ed equipaggiamento.")
 		return
 
 	var inventory_ok := inventory.deserialize(inventory_data)
-	var slot_ok := false
+	var slots_ok := true
 	if inventory_ok:
 		protoset = inventory.protoset
-		slot_ok = restore_item_slot(weapon_slot, slot_data, "weapon")
+		for slot_type in equipment_slots.keys():
+			var slot_data = slots_data.get(slot_type, {})
+			if typeof(slot_data) != TYPE_DICTIONARY or not restore_item_slot(equipment_slots[slot_type], slot_data, str(slot_type)):
+				slots_ok = false
 
 	inventory_menu.refresh_view()
-	_refresh_lab_status("Salvataggio caricato." if inventory_ok and slot_ok else "Caricamento incompleto.")
-
+	_refresh_lab_status("Salvataggio caricato." if inventory_ok and slots_ok else "Caricamento incompleto.")
 
 func restore_item_slot(target_slot: ItemSlot, slot_data: Dictionary, expected_slot_type: String) -> bool:
 	if target_slot == null or typeof(slot_data) != TYPE_DICTIONARY:
@@ -261,6 +288,10 @@ func _run_regression_checks() -> void:
 	test_slot.name = "RegressionWeaponSlot"
 	test_slot.protoset = protoset
 	add_child(test_slot)
+	var test_body_slot := ItemSlot.new()
+	test_body_slot.name = "RegressionBodySlot"
+	test_body_slot.protoset = protoset
+	add_child(test_body_slot)
 	_check("Slot arma rifiuta la pozione", potion != null and not inventory_menu.can_equip_weapon(potion))
 
 	var sword := test_inventory.create_and_add_item("equipment_training_sword")
@@ -295,7 +326,7 @@ func _run_regression_checks() -> void:
 
 	var ui_menu := INVENTORY_MENU_SCENE.instantiate() as InventoryMenu
 	add_child(ui_menu)
-	ui_menu.configure(test_inventory, test_slot)
+	ui_menu.configure_slots(test_inventory, {"weapon": test_slot, "body": test_body_slot})
 	ui_menu.open_menu()
 	_check("Apertura del menu inventario", ui_menu.visible)
 	_check("Menu con sezioni Zaino ed Equipaggiamento", ui_menu.tabs.get_tab_count() == 2)
@@ -330,6 +361,13 @@ func _run_regression_checks() -> void:
 	ui_menu._on_unequip_weapon()
 	_check("Rimozione arma tramite il menu", test_slot.get_item() == null and test_inventory.has_item(replacement_sword))
 	ui_weapon_selection.free()
+
+	var armor := test_inventory.create_and_add_item("equipment_training_armor")
+	_check("Prototipo armatura e slot corpo riconosciuti", armor != null and armor.get_title() == "Armatura da allenamento" and str(armor.get_property("slot_type", "")) == "body")
+	var body_equipped := armor != null and ui_menu.equip_item_into_slot(test_inventory, test_body_slot, armor, "body")
+	_check("Equipaggiamento nello slot corpo", body_equipped and test_body_slot.get_item() == armor and not test_inventory.has_item(armor))
+	var body_unequipped := ui_menu._unequip_slot_for_test("body")
+	_check("Rimozione dallo slot corpo", body_unequipped and test_body_slot.get_item() == null and test_inventory.has_item(armor))
 
 	ui_menu.close_menu()
 	_check("Chiusura del menu inventario", not ui_menu.visible)
