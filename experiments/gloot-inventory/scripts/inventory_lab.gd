@@ -127,7 +127,7 @@ func _on_inventory_menu_closed() -> void:
 
 
 func _on_add_potion() -> void:
-	var potion := inventory.create_item("consumables/potion")
+	var potion := inventory.create_item("consumables_potion")
 	if potion == null:
 		_refresh_lab_status("Impossibile creare la pozione.")
 		return
@@ -137,7 +137,7 @@ func _on_add_potion() -> void:
 
 
 func _on_add_sword() -> void:
-	var sword := inventory.create_and_add_item("equipment/training_sword")
+	var sword := inventory.create_and_add_item("equipment_training_sword")
 	inventory_menu.refresh_view()
 	_refresh_lab_status("Spada raccolta." if sword != null else "Impossibile aggiungere la spada.")
 
@@ -211,7 +211,7 @@ func _run_regression_checks() -> void:
 	test_inventory.protoset = protoset
 	add_child(test_inventory)
 
-	var potion := test_inventory.create_and_add_item("consumables/potion")
+	var potion := test_inventory.create_and_add_item("consumables_potion")
 	_check("Creazione pozione", potion != null)
 	if potion != null:
 		_check("Quantità iniziale 5", potion.get_stack_size() == 5)
@@ -222,7 +222,7 @@ func _run_regression_checks() -> void:
 			_check("Pila originale ridotta a 3", potion.get_stack_size() == 3)
 			_check("Nuova pila da 2", split.get_stack_size() == 2)
 
-	var extra_potion := test_inventory.create_item("consumables/potion")
+	var extra_potion := test_inventory.create_item("consumables_potion")
 	var merge_ok := test_inventory.add_item_automerge(extra_potion)
 	_check("Fusione automatica delle pile", merge_ok)
 	var potion_total := 0
@@ -251,13 +251,13 @@ func _run_regression_checks() -> void:
 	add_child(test_slot)
 	_check("Slot arma rifiuta la pozione", potion != null and not inventory_menu.can_equip_weapon(potion))
 
-	var sword := test_inventory.create_and_add_item("equipment/training_sword")
+	var sword := test_inventory.create_and_add_item("equipment_training_sword")
 	var equipped := sword != null and inventory_menu.equip_item_into_weapon_slot(test_inventory, test_slot, sword)
 	_check("Equipaggiamento oggetto", equipped)
 	_check("Oggetto rimosso dall'inventario", sword != null and not test_inventory.has_item(sword))
 	_check("Oggetto presente nello slot", test_slot.get_item() == sword)
 
-	var replacement_sword := test_inventory.create_and_add_item("equipment/training_sword")
+	var replacement_sword := test_inventory.create_and_add_item("equipment_training_sword")
 	var replaced := replacement_sword != null and inventory_menu.equip_item_into_weapon_slot(test_inventory, test_slot, replacement_sword)
 	_check("Sostituzione arma senza perdere quella precedente", replaced and test_inventory.has_item(sword) and test_slot.get_item() == replacement_sword)
 
