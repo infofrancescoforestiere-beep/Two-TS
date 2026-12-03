@@ -1,21 +1,19 @@
 {
-  "consumables": {
-    "potion": {
-      "name": "Pozione curativa",
-      "description": "Oggetto di prova per il tutorial di TWO.",
-      "stack_size": 5,
-      "max_stack_size": 10,
-      "weight": 1
-    }
+  "consumables_potion": {
+    "name": "Pozione curativa",
+    "description": "Oggetto di prova per il tutorial di TWO.",
+    "stack_size": 5,
+    "max_stack_size": 10,
+    "weight": 1,
+    "category": "consumable"
   },
-  "equipment": {
-    "training_sword": {
-      "name": "Spada da allenamento",
-      "description": "Equipaggiamento di prova per il tutorial di TWO.",
-      "slot_type": "weapon",
-      "stack_size": 1,
-      "max_stack_size": 1,
-      "weight": 3
-    }
+  "equipment_training_sword": {
+    "name": "Spada da allenamento",
+    "description": "Equipaggiamento di prova per il tutorial di TWO.",
+    "slot_type": "weapon",
+    "stack_size": 1,
+    "max_stack_size": 1,
+    "weight": 3,
+    "category": "equipment"
   }
 }
