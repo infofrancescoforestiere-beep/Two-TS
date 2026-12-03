@@ -23,3 +23,6 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+# Generated from the pinned GLoot submodule during setup; do not commit.
+addons/gloot_runtime/
